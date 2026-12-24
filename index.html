@@ -1,0 +1,2158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Sabbatical 2027 · Expense Tracker</title>
+
+  <!-- iOS Full-Screen Web App & Home Screen Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Sabbatical 27" />
+  <meta name="theme-color" content="#F8F7F4" />
+  <link id="apple-touch-icon-link" rel="apple-touch-icon" sizes="180x180" href="" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              500: '#14b8a6',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+              900: '#134e4a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f5f4f0;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .safe-top { padding-top: max(0.75rem, env(safe-area-inset-top)); }
+    .safe-bottom { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
+    @keyframes scanline {
+      0% { transform: translateY(0%); opacity: 0.2; }
+      50% { opacity: 0.9; }
+      100% { transform: translateY(100%); opacity: 0.2; }
+    }
+    .animate-scan { animation: scanline 1.6s ease-in-out infinite; }
+  </style>
+</head>
+<body class="text-stone-900 min-h-screen flex justify-center bg-stone-200/70">
+
+  <!-- Mobile App Container -->
+  <div id="app" class="w-full max-w-md min-h-screen bg-[#F8F7F4] flex flex-col relative shadow-2xl shadow-stone-900/10 overflow-x-hidden">
+
+    <!-- Top App Header -->
+    <header class="sticky top-0 z-30 bg-[#F8F7F4]/95 backdrop-blur-md border-b border-stone-200/80 px-4 pb-3 safe-top flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-2xl bg-brand-700 text-white flex items-center justify-center shadow-sm">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0121 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0112 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 013 12c0-1.605.42-3.113 1.157-4.418"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-sm font-bold tracking-tight text-stone-900 leading-tight">Sabbatical 2027</h1>
+          <p class="text-[11px] font-medium text-stone-500">Asia Expense & Split Tracker</p>
+        </div>
+      </div>
+      <div class="text-right">
+        <span class="text-[10px] uppercase tracking-wider font-semibold text-stone-400 block">My Share</span>
+        <span id="header-total-eur" class="text-sm font-extrabold text-brand-800 tabular-nums">€0.00</span>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Content -->
+    <main class="flex-1 pb-28 px-4 pt-4">
+
+      <!-- ==================== TAB 1: DASHBOARD ==================== -->
+      <section id="view-dashboard" class="space-y-4">
+        <!-- Hero Balance Card -->
+        <div class="rounded-3xl bg-gradient-to-br from-brand-800 via-brand-700 to-emerald-800 text-white p-5 shadow-lg shadow-brand-900/15 relative overflow-hidden">
+          <div class="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-white/10 blur-xl pointer-events-none"></div>
+          <div class="flex items-start justify-between mb-3">
+            <div>
+              <p class="text-xs font-medium text-brand-100/90">My Total Sabbatical Cost</p>
+              <h2 id="dash-my-total" class="text-3xl font-extrabold tracking-tight tabular-nums mt-0.5">€0.00</h2>
+            </div>
+            <button onclick="switchTab('add')" class="bg-white/20 hover:bg-white/30 active:scale-95 transition px-3 py-1.5 rounded-xl text-xs font-semibold backdrop-blur-sm flex items-center gap-1">
+              <span>+ Log</span>
+            </button>
+          </div>
+
+          <!-- Budget Progress Bar -->
+          <div class="mt-3">
+            <div class="flex justify-between text-[11px] text-brand-100/90 mb-1.5 font-medium">
+              <span id="dash-budget-pct">0% of budget</span>
+              <span id="dash-budget-cap" class="tabular-nums">Target: €8,000</span>
+            </div>
+            <div class="w-full h-2 bg-black/25 rounded-full overflow-hidden">
+              <div id="dash-budget-bar" class="h-full bg-amber-300 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Pre-Trip vs On-Trip Mini Pills -->
+          <div class="grid grid-cols-2 gap-2.5 mt-4 pt-3.5 border-t border-white/15">
+            <div class="bg-white/10 rounded-2xl p-2.5 backdrop-blur-xs">
+              <span class="text-[10px] uppercase tracking-wider text-brand-100/80 block">Pre-Trip Booked</span>
+              <span id="dash-pretrip-total" class="text-sm font-bold tabular-nums">€0.00</span>
+            </div>
+            <div class="bg-white/10 rounded-2xl p-2.5 backdrop-blur-xs">
+              <span class="text-[10px] uppercase tracking-wider text-brand-100/80 block">On-Trip Spend</span>
+              <span id="dash-ontrip-total" class="text-sm font-bold tabular-nums">€0.00</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Split & Settlement Summary Card -->
+        <div class="bg-white rounded-3xl p-4 border border-stone-200/80 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-stone-500">Family & Friend Splits</h3>
+            <span id="dash-split-count" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">0 shared</span>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="rounded-2xl bg-emerald-50/70 border border-emerald-100 p-3">
+              <span class="text-[11px] text-emerald-700 font-medium block">Owed to Me (Open)</span>
+              <span id="dash-owed-to-me" class="text-lg font-extrabold text-emerald-800 tabular-nums">€0.00</span>
+            </div>
+            <div class="rounded-2xl bg-rose-50/70 border border-rose-100 p-3">
+              <span class="text-[11px] text-rose-700 font-medium block">I Owe Others (Open)</span>
+              <span id="dash-i-owe" class="text-lg font-extrabold text-rose-800 tabular-nums">€0.00</span>
+            </div>
+          </div>
+          <p class="text-[11px] text-stone-500 mt-2.5">
+            Gross receipt total logged: <strong id="dash-gross-total" class="text-stone-700 tabular-nums">€0.00</strong> (incl. family/friend shares).
+          </p>
+        </div>
+
+        <!-- Category Breakdown Card -->
+        <div class="bg-white rounded-3xl p-4 border border-stone-200/80 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-stone-500">Spend by Category (My Share)</h3>
+            <span class="text-[11px] text-brand-700 font-semibold">Tap to deep dive</span>
+          </div>
+          <div id="dash-category-list" class="space-y-3">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Country / Leg Breakdown Card -->
+        <div class="bg-white rounded-3xl p-4 border border-stone-200/80 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-stone-500">Spend by Destination</h3>
+            <span class="text-[11px] text-brand-700 font-semibold">Tap to deep dive</span>
+          </div>
+          <div id="dash-country-list" class="flex flex-wrap gap-2">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: ANALYTICS / BREAKDOWN ==================== -->
+      <section id="view-analytics" class="hidden space-y-4">
+        <!-- Mode Switcher: Categories per Country vs Expense Type by Country -->
+        <div class="bg-stone-200/70 p-1 rounded-2xl grid grid-cols-2 gap-1">
+          <button id="ana-mode-country" onclick="setAnalyticsMode('country')" class="py-2.5 px-3 rounded-xl text-xs font-bold transition bg-white text-brand-800 shadow-sm">
+            By Country
+          </button>
+          <button id="ana-mode-category" onclick="setAnalyticsMode('category')" class="py-2.5 px-3 rounded-xl text-xs font-bold transition text-stone-600">
+            By Expense Type
+          </button>
+        </div>
+
+        <!-- Horizontal Selector Pills (Countries or Categories) -->
+        <div class="space-y-1.5">
+          <p id="ana-selector-label" class="text-[11px] font-bold uppercase tracking-wider text-stone-400 px-1">Select Destination</p>
+          <div id="ana-selector-pills" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Deep Dive Hero Summary Card -->
+        <div class="rounded-3xl bg-stone-900 text-white p-4 shadow-md space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span id="ana-hero-eyebrow" class="text-[10px] uppercase tracking-wider text-brand-300 font-bold block">Country Deep Dive</span>
+              <h2 id="ana-hero-title" class="text-xl font-extrabold tracking-tight mt-0.5">—</h2>
+            </div>
+            <div class="text-right">
+              <span class="text-[10px] uppercase tracking-wider text-stone-400 block">My Share</span>
+              <span id="ana-hero-total" class="text-xl font-extrabold text-brand-300 tabular-nums">€0.00</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 pt-2.5 border-t border-white/10 text-center">
+            <div class="bg-white/5 rounded-2xl py-2 px-1">
+              <span class="text-[10px] text-stone-400 block">Of Total Trip</span>
+              <span id="ana-hero-share-pct" class="text-xs font-bold tabular-nums">0%</span>
+            </div>
+            <div class="bg-white/5 rounded-2xl py-2 px-1">
+              <span class="text-[10px] text-stone-400 block">Pre / On-Trip</span>
+              <span id="ana-hero-timing" class="text-xs font-bold tabular-nums">€0 / €0</span>
+            </div>
+            <div class="bg-white/5 rounded-2xl py-2 px-1">
+              <span class="text-[10px] text-stone-400 block">Logged Items</span>
+              <span id="ana-hero-count" class="text-xs font-bold tabular-nums">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Breakdown Progress Bars Card -->
+        <div class="bg-white rounded-3xl p-4 border border-stone-200/80 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 id="ana-breakdown-heading" class="text-xs font-bold uppercase tracking-wider text-stone-500">Category Breakdown</h3>
+            <span class="text-[11px] text-stone-400">My Share (EUR)</span>
+          </div>
+          <div id="ana-breakdown-bars" class="space-y-3">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Matching Payments List for Selected Country / Category -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between px-1">
+            <h3 id="ana-items-heading" class="text-xs font-bold uppercase tracking-wider text-stone-500">Payments Included</h3>
+            <span id="ana-items-gross" class="text-[11px] font-semibold text-stone-400 tabular-nums">Gross: €0.00</span>
+          </div>
+          <div id="ana-items-list" class="space-y-2">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: ADD / SCAN RECEIPT ==================== -->
+      <section id="view-add" class="hidden space-y-4">
+
+        <!-- Mode Switcher: Video/Photo Receipt vs Manual -->
+        <div class="bg-stone-200/70 p-1 rounded-2xl grid grid-cols-2 gap-1">
+          <button id="mode-btn-scan" onclick="setAddMode('scan')" class="py-2.5 px-3 rounded-xl text-xs font-bold transition bg-white text-brand-800 shadow-sm flex items-center justify-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+            Video / Photo Receipt
+          </button>
+          <button id="mode-btn-manual" onclick="setAddMode('manual')" class="py-2.5 px-3 rounded-xl text-xs font-bold transition text-stone-600 flex items-center justify-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+            Manual Input
+          </button>
+        </div>
+
+        <!-- Receipt Video / Photo Scanner Box -->
+        <div id="scanner-panel" class="bg-white rounded-3xl p-4 border border-stone-200/80 shadow-sm space-y-3">
+          <div class="flex items-start justify-between">
+            <div>
+              <h2 class="text-sm font-bold text-stone-900">AI Receipt Scanner</h2>
+              <p class="text-xs text-stone-500 mt-0.5">Upload a short <strong>video</strong> or photo of a receipt. Gemini extracts the total, currency, merchant & category.</p>
+            </div>
+            <span class="text-[10px] font-bold px-2 py-1 rounded-full bg-brand-50 text-brand-700 border border-brand-200 shrink-0">Gemini AI</span>
+          </div>
+
+          <label for="receipt-file-input" class="block w-full rounded-2xl border-2 border-dashed border-brand-300 bg-brand-50/40 hover:bg-brand-50 transition p-5 text-center cursor-pointer active:scale-[0.99]">
+            <input id="receipt-file-input" type="file" accept="video/*,image/*" class="hidden" onchange="handleReceiptUpload(event)" />
+            <div class="w-12 h-12 mx-auto rounded-2xl bg-brand-100 text-brand-700 flex items-center justify-center mb-2.5">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+              </svg>
+            </div>
+            <p class="text-xs font-bold text-brand-900">Tap to Upload Receipt Video or Photo</p>
+            <p class="text-[11px] text-stone-500 mt-1">Supports MP4, MOV, WebM, JPG, PNG</p>
+          </label>
+
+          <!-- Scanning Progress & Frame Preview -->
+          <div id="scan-status-box" class="hidden rounded-2xl bg-stone-900 text-white p-4 relative overflow-hidden">
+            <div id="scan-beam" class="absolute inset-x-0 top-0 h-1 bg-brand-400 shadow-[0_0_12px_#2dd4bf] animate-scan"></div>
+            <div class="flex items-center gap-3">
+              <div id="scan-thumbs" class="flex gap-1.5 shrink-0"></div>
+              <div class="min-w-0 flex-1">
+                <p id="scan-status-title" class="text-xs font-bold text-brand-300">Extracting video frames...</p>
+                <p id="scan-status-sub" class="text-[11px] text-stone-300 mt-0.5">Reading total, currency & items</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Expense Form -->
+        <form id="expense-form" onsubmit="saveExpense(event)" class="bg-white rounded-3xl p-4 border border-stone-200/80 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 id="form-heading" class="text-sm font-bold text-stone-900">Payment Details</h2>
+            <button type="button" id="cancel-edit-btn" onclick="resetForm()" class="hidden text-xs font-semibold text-rose-600 hover:underline">Cancel Edit</button>
+          </div>
+          <input type="hidden" id="edit-id" value="" />
+
+          <!-- Amount & Currency Row -->
+          <div class="grid grid-cols-5 gap-2.5">
+            <div class="col-span-3">
+              <label class="block text-[11px] font-semibold text-stone-500 mb-1">Total Receipt Amount</label>
+              <input id="inp-amount" type="number" step="any" min="0" required placeholder="0.00" oninput="recalcPreview()"
+                class="w-full rounded-2xl border border-stone-200 bg-stone-50 px-3.5 py-3 text-lg font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white" />
+            </div>
+            <div class="col-span-2">
+              <label class="block text-[11px] font-semibold text-stone-500 mb-1">Currency</label>
+              <select id="inp-currency" onchange="recalcPreview()"
+                class="w-full rounded-2xl border border-stone-200 bg-stone-50 px-3 py-3 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
+                <option value="EUR">EUR (€)</option>
+                <option value="VND">VND (₫)</option>
+                <option value="INR">INR (₹)</option>
+                <option value="THB">THB (฿)</option>
+                <option value="USD">USD ($)</option>
+                <option value="SGD">SGD (S$)</option>
+                <option value="TWD">TWD (NT$)</option>
+                <option value="KRW">KRW (₩)</option>
+                <option value="KHR">KHR (៛)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Live EUR Conversion Banner -->
+          <div class="rounded-2xl bg-brand-50/70 border border-brand-100 px-3.5 py-2.5 flex items-center justify-between">
+            <span class="text-xs font-medium text-brand-800">Converted Total (EUR)</span>
+            <span id="preview-total-eur" class="text-sm font-extrabold text-brand-900 tabular-nums">€0.00</span>
+          </div>
+
+          <!-- Merchant / Description with Auto-Category -->
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-[11px] font-semibold text-stone-500">Description / Merchant</label>
+              <button type="button" onclick="aiCategorizeDescription()" id="btn-ai-cat" class="text-[11px] font-semibold text-brand-700 hover:text-brand-900 flex items-center gap-1">
+                <span>✨ Auto-Classify</span>
+              </button>
+            </div>
+            <input id="inp-desc" type="text" required placeholder="e.g., Grab to Hoi An, Pho dinner, Hotel deposit..." oninput="instantAutoCategorize()"
+              class="w-full rounded-2xl border border-stone-200 bg-stone-50 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white" />
+          </div>
+
+          <!-- Category & Date -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-stone-500 mb-1">Category <span id="auto-cat-badge" class="hidden text-brand-600 font-bold">(Auto)</span></label>
+              <select id="inp-category"
+                class="w-full rounded-2xl border border-stone-200 bg-stone-50 px-3 py-2.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
+                <option value="Transportation">✈️ Transportation</option>
+                <option value="Hotels">🏨 Hotels & Stays</option>
+                <option value="Food">🍜 Food</option>
+                <option value="Drinks">🍹 Drinks & Coffee</option>
+                <option value="Shopping">🛍️ Shopping</option>
+                <option value="Activities">🎟️ Activities & Tours</option>
+                <option value="Admin">📱 Visas, eSIM & Admin</option>
+                <option value="Other">📦 Other</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-stone-500 mb-1">Date</label>
+              <input id="inp-date" type="date" required
+                class="w-full rounded-2xl border border-stone-200 bg-stone-50 px-3 py-2.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white" />
+            </div>
+          </div>
+
+          <!-- Trip Phase (Pre-Trip vs On-Trip) & Destination -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-stone-500 mb-1">Timing</label>
+              <select id="inp-timing"
+                class="w-full rounded-2xl border border-stone-200 bg-stone-50 px-3 py-2.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
+                <option value="Pre-Trip">Pre-Trip Booking</option>
+                <option value="On-Trip">During Sabbatical</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-stone-500 mb-1">Destination / Leg</label>
+              <select id="inp-country"
+                class="w-full rounded-2xl border border-stone-200 bg-stone-50 px-3 py-2.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
+                <option value="General / Pre-Trip">🌍 General / Multi</option>
+                <option value="India">🇮🇳 India (Goa)</option>
+                <option value="Vietnam">🇻🇳 Vietnam</option>
+                <option value="Cambodia">🇰🇭 Cambodia</option>
+                <option value="Thailand">🇹🇭 Thailand</option>
+                <option value="Singapore">🇸🇬 Singapore</option>
+                <option value="Taiwan">🇹🇼 Taiwan</option>
+                <option value="South Korea">🇰🇷 South Korea</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- ==================== SPLITTING ENGINE ==================== -->
+          <div class="rounded-2xl bg-stone-50 border border-stone-200/90 p-3.5 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-stone-800">Solo or Shared Split?</span>
+              <span id="preview-my-share" class="text-xs font-extrabold text-brand-700 tabular-nums">My Share: €0.00</span>
+            </div>
+
+            <!-- Split Type Pills -->
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" onclick="setSplitMode('solo')" id="split-btn-solo" class="py-2 rounded-xl text-xs font-bold border transition bg-brand-700 text-white border-brand-700">100% Me</button>
+              <button type="button" onclick="setSplitMode('percent')" id="split-btn-percent" class="py-2 rounded-xl text-xs font-bold border transition bg-white text-stone-600 border-stone-200">% Split</button>
+              <button type="button" onclick="setSplitMode('fixed')" id="split-btn-fixed" class="py-2 rounded-xl text-xs font-bold border transition bg-white text-stone-600 border-stone-200">Fixed Amt</button>
+            </div>
+
+            <!-- Extra Split Options -->
+            <div id="split-details-panel" class="hidden space-y-3 pt-1">
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[10px] font-semibold uppercase text-stone-400 mb-1">Travel Group</label>
+                  <select id="inp-companion" class="w-full rounded-xl border border-stone-200 bg-white px-2.5 py-2 text-xs font-semibold">
+                    <option value="Mama & Papa">Mama & Papa</option>
+                    <option value="Dani & Mai">Dani & Mai</option>
+                    <option value="Sara">Sara</option>
+                    <option value="Janike & Fede">Janike & Fede</option>
+                    <option value="Wedding Party">Wedding Party</option>
+                    <option value="Group Trip">Group Trip</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[10px] font-semibold uppercase text-stone-400 mb-1">Who Paid?</label>
+                  <select id="inp-paid-by" onchange="recalcPreview()" class="w-full rounded-xl border border-stone-200 bg-white px-2.5 py-2 text-xs font-semibold">
+                    <option value="Me">I Paid (Me)</option>
+                    <option value="Mama & Papa">Mama & Papa</option>
+                    <option value="Dani & Mai">Dani & Mai</option>
+                    <option value="Sara">Sara</option>
+                    <option value="Janike & Fede">Janike & Fede</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Percentage Input -->
+              <div id="split-percent-box" class="space-y-2">
+                <div class="flex items-center justify-between">
+                  <label class="text-[11px] font-semibold text-stone-600">My Percentage Share (%)</label>
+                  <div class="flex gap-1">
+                    <button type="button" onclick="setQuickPercent(50)" class="px-2 py-0.5 rounded-lg bg-stone-200 hover:bg-stone-300 text-[10px] font-bold">50%</button>
+                    <button type="button" onclick="setQuickPercent(33.33)" class="px-2 py-0.5 rounded-lg bg-stone-200 hover:bg-stone-300 text-[10px] font-bold">1/3</button>
+                    <button type="button" onclick="setQuickPercent(25)" class="px-2 py-0.5 rounded-lg bg-stone-200 hover:bg-stone-300 text-[10px] font-bold">25%</button>
+                    <button type="button" onclick="setQuickPercent(20)" class="px-2 py-0.5 rounded-lg bg-stone-200 hover:bg-stone-300 text-[10px] font-bold">20%</button>
+                  </div>
+                </div>
+                <input id="inp-split-percent" type="number" step="0.01" min="0" max="100" value="33.33" oninput="recalcPreview()"
+                  class="w-full rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              </div>
+
+              <!-- Fixed Amount Input -->
+              <div id="split-fixed-box" class="hidden space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <label class="text-[11px] font-semibold text-stone-600">My Fixed Share</label>
+                  <select id="inp-fixed-cur" onchange="recalcPreview()" class="text-[11px] font-bold text-brand-700 bg-transparent focus:outline-none">
+                    <option value="EUR">in EUR (€)</option>
+                    <option value="LOCAL">in Receipt Currency</option>
+                  </select>
+                </div>
+                <input id="inp-split-fixed" type="number" step="any" min="0" placeholder="e.g., 380.00" oninput="recalcPreview()"
+                  class="w-full rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              </div>
+
+              <!-- Settled Checkbox -->
+              <label class="flex items-center gap-2 pt-1 cursor-pointer">
+                <input id="inp-settled" type="checkbox" class="w-4 h-4 rounded accent-brand-700" />
+                <span class="text-xs font-medium text-stone-600">Already settled / reimbursed</span>
+              </label>
+            </div>
+          </div>
+
+          <button type="submit" id="btn-submit-expense" class="w-full py-3.5 rounded-2xl bg-brand-700 hover:bg-brand-800 active:scale-[0.99] transition text-white font-bold text-sm shadow-md shadow-brand-900/15">
+            Save Payment to Tally
+          </button>
+        </form>
+      </section>
+
+      <!-- ==================== TAB 4: LEDGER / HISTORY ==================== -->
+      <section id="view-ledger" class="hidden space-y-3.5">
+        <div class="space-y-2.5">
+          <div class="relative">
+            <svg class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <input id="ledger-search" type="text" placeholder="Search merchant, country, companion..." oninput="renderLedger()"
+              class="w-full rounded-2xl bg-white border border-stone-200 pl-10 pr-4 py-2.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1" id="ledger-filter-pills">
+            <button onclick="setLedgerFilter('all')" data-filter="all" class="filter-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-brand-700 text-white">All</button>
+            <button onclick="setLedgerFilter('Pre-Trip')" data-filter="Pre-Trip" class="filter-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-stone-600 border border-stone-200">Pre-Trip</button>
+            <button onclick="setLedgerFilter('On-Trip')" data-filter="On-Trip" class="filter-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-stone-600 border border-stone-200">On-Trip</button>
+            <button onclick="setLedgerFilter('shared')" data-filter="shared" class="filter-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-stone-600 border border-stone-200">Shared Splits</button>
+            <button onclick="setLedgerFilter('unsettled')" data-filter="unsettled" class="filter-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-stone-600 border border-stone-200">Open Balances</button>
+          </div>
+        </div>
+
+        <div id="ledger-list" class="space-y-2.5">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- ==================== TAB 5: RATES & TOOLS ==================== -->
+      <section id="view-tools" class="hidden space-y-4">
+
+        <!-- Budget Target Card -->
+        <div class="bg-white rounded-3xl p-4 border border-stone-200/80 shadow-sm space-y-2.5">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-stone-500">Sabbatical Budget Target</h3>
+          <div class="flex gap-2">
+            <div class="relative flex-1">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-stone-400">€</span>
+              <input id="inp-budget-cap" type="number" step="100" min="500"
+                class="w-full rounded-2xl border border-stone-200 bg-stone-50 pl-8 pr-3 py-2.5 text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            </div>
+            <button onclick="saveBudgetCap()" class="px-4 py-2.5 rounded-2xl bg-brand-700 text-white text-xs font-bold active:scale-95 transition">Update</button>
+          </div>
+        </div>
+
+        <!-- Quick Currency Converter -->
+        <div class="bg-white rounded-3xl p-4 border border-stone-200/80 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-stone-500">Quick FX Calculator</h3>
+          <div class="grid grid-cols-5 gap-2 items-center">
+            <input id="calc-amt" type="number" step="any" value="100000" oninput="runQuickCalc()"
+              class="col-span-3 rounded-2xl border border-stone-200 bg-stone-50 px-3 py-2.5 text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            <select id="calc-cur" onchange="runQuickCalc()" class="col-span-2 rounded-2xl border border-stone-200 bg-stone-50 px-2.5 py-2.5 text-xs font-bold">
+              <option value="VND">VND (₫)</option>
+              <option value="INR">INR (₹)</option>
+              <option value="THB">THB (฿)</option>
+              <option value="USD">USD ($)</option>
+              <option value="SGD">SGD (S$)</option>
+              <option value="TWD">TWD (NT$)</option>
+              <option value="KRW">KRW (₩)</option>
+              <option value="KHR">KHR (៛)</option>
+            </select>
+          </div>
+          <div class="rounded-2xl bg-stone-900 text-white px-4 py-3 flex items-center justify-between">
+            <span class="text-xs text-stone-300">Equals in Euro</span>
+            <span id="calc-result" class="text-base font-extrabold text-brand-300 tabular-nums">€0.00</span>
+          </div>
+        </div>
+
+        <!-- Live + Editable Exchange Rates Table -->
+        <div class="bg-white rounded-3xl p-4 border border-stone-200/80 shadow-sm space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-stone-500">FX Rates (1 EUR =)</h3>
+              <p id="fx-last-updated" class="text-[11px] text-stone-400 mt-0.5">Using default rates (tap Sync for live)</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" id="btn-sync-fx" onclick="refreshLiveFxRates(false)" class="px-2.5 py-1.5 rounded-xl bg-brand-50 text-brand-800 border border-brand-200 text-[11px] font-bold hover:bg-brand-100 active:scale-95 transition">
+                🔄 Sync Live
+              </button>
+              <button type="button" onclick="resetFxRates()" class="text-[11px] font-semibold text-stone-400 hover:text-stone-700">Defaults</button>
+            </div>
+          </div>
+          <div id="fx-rates-list" class="grid grid-cols-2 gap-2">
+            <!-- Populated by JS -->
+          </div>
+          <p class="text-[10px] text-stone-400 leading-relaxed">
+            Auto-syncs daily when online (cached offline on your phone). Tap any number above to override with your exact Wise or card rate.
+          </p>
+        </div>
+
+        <!-- Optional Gemini API Key for Standalone iPhone AI Scanning -->
+        <div class="bg-white rounded-3xl p-4 border border-stone-200/80 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-stone-500">AI Receipt Scanner (iPhone)</h3>
+            <span id="api-key-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-stone-100 text-stone-500">Not Set</span>
+          </div>
+          <p class="text-[11px] text-stone-500 leading-relaxed">
+            To scan receipt videos & photos directly from your iPhone Home Screen, paste your free Gemini API key from <strong>aistudio.google.com</strong>. Stored only on this device.
+          </p>
+          <div class="flex gap-2">
+            <div class="relative flex-1">
+              <input id="inp-gemini-key" type="password" placeholder="AIzaSy..." autocomplete="off"
+                class="w-full rounded-2xl border border-stone-200 bg-stone-50 pl-3.5 pr-12 py-2.5 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white" />
+              <button type="button" onclick="toggleApiKeyVisibility()" id="btn-toggle-key" class="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-stone-400 hover:text-stone-700">Show</button>
+            </div>
+            <button type="button" onclick="saveGeminiKey()" class="px-3.5 py-2.5 rounded-2xl bg-brand-700 text-white text-xs font-bold active:scale-95 transition">Save</button>
+          </div>
+          <div class="flex justify-end">
+            <button type="button" onclick="clearGeminiKey()" class="text-[11px] font-semibold text-rose-500 hover:underline">Remove saved key</button>
+          </div>
+        </div>
+
+        <!-- Export & Data Management -->
+        <div class="bg-white rounded-3xl p-4 border border-stone-200/80 shadow-sm space-y-2.5">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-stone-500">Export & Sync to Google Sheets</h3>
+          <p class="text-[11px] text-stone-500">Download your log as a CSV matching your Sabbatical Expense_Log columns, or copy a quick summary.</p>
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <button onclick="exportCSV()" class="py-2.5 px-3 rounded-2xl bg-brand-50 text-brand-800 border border-brand-200 text-xs font-bold hover:bg-brand-100 transition">
+              Download CSV
+            </button>
+            <button onclick="copySummaryText()" class="py-2.5 px-3 rounded-2xl bg-stone-100 text-stone-800 border border-stone-200 text-xs font-bold hover:bg-stone-200 transition">
+              Copy Summary
+            </button>
+          </div>
+          <button onclick="openResetModal()" class="w-full mt-2 py-2 rounded-xl text-[11px] font-semibold text-rose-600 hover:bg-rose-50 transition">
+            Reset to Initial Sabbatical Seed Data
+          </button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="fixed bottom-0 w-full max-w-md z-30 bg-white/95 backdrop-blur-md border-t border-stone-200/90 px-1.5 pt-2 safe-bottom grid grid-cols-5 gap-1">
+      <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-brand-700 bg-brand-50/80 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        <span class="text-[10px] font-bold mt-0.5">Overview</span>
+      </button>
+      <button onclick="switchTab('analytics')" id="nav-analytics" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-stone-500 hover:text-stone-800 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/><path stroke-linecap="round" stroke-linejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/></svg>
+        <span class="text-[10px] font-bold mt-0.5">Breakdown</span>
+      </button>
+      <button onclick="switchTab('add')" id="nav-add" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-stone-500 hover:text-stone-800 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+        <span class="text-[10px] font-bold mt-0.5">Add / Scan</span>
+      </button>
+      <button onclick="switchTab('ledger')" id="nav-ledger" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-stone-500 hover:text-stone-800 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+        <span class="text-[10px] font-bold mt-0.5">Expenses</span>
+      </button>
+      <button onclick="switchTab('tools')" id="nav-tools" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-stone-500 hover:text-stone-800 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span class="text-[10px] font-bold mt-0.5">FX & Tools</span>
+      </button>
+    </nav>
+
+    <!-- Custom Toast Notification -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden max-w-[90%] w-max bg-stone-900 text-white text-xs font-semibold px-4 py-2.5 rounded-2xl shadow-xl transition-all"></div>
+
+    <!-- Custom Confirmation Modal -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl p-5 max-w-xs w-full shadow-2xl space-y-4">
+        <div>
+          <h3 id="modal-title" class="text-base font-bold text-stone-900">Confirm Action</h3>
+          <p id="modal-body" class="text-xs text-stone-600 mt-1">Are you sure?</p>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="closeModal()" class="py-2.5 rounded-2xl bg-stone-100 text-stone-700 text-xs font-bold">Cancel</button>
+          <button id="modal-confirm-btn" class="py-2.5 rounded-2xl bg-rose-600 text-white text-xs font-bold">Confirm</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURATION, DEFAULT FX RATES & INITIAL SABBATICAL SEED DATA
+    // =========================================================================
+    const STORAGE_KEY_EXPENSES = 'sabbatical2027_expenses_v1';
+    const STORAGE_KEY_FX = 'sabbatical2027_fx_v1';
+    const STORAGE_KEY_FX_UPDATED = 'sabbatical2027_fx_updated_v1';
+    const STORAGE_KEY_BUDGET = 'sabbatical2027_budget_v1';
+    const STORAGE_KEY_API_KEY = 'sabbatical2027_gemini_key_v1';
+
+    const DEFAULT_FX_RATES = {
+      EUR: 1,
+      VND: 27960,
+      INR: 90.5,
+      THB: 36.8,
+      USD: 1.07,
+      SGD: 1.41,
+      TWD: 34.8,
+      KRW: 1510,
+      KHR: 4350
+    };
+
+    const CURRENCY_SYMBOLS = {
+      EUR: '€', VND: '₫', INR: '₹', THB: '฿', USD: '$',
+      SGD: 'S$', TWD: 'NT$', KRW: '₩', KHR: '៛'
+    };
+
+    const CATEGORY_META = {
+      Transportation: { icon: '✈️', color: '#0d9488', bg: 'bg-teal-50 text-teal-800' },
+      Hotels:         { icon: '🏨', color: '#6366f1', bg: 'bg-indigo-50 text-indigo-800' },
+      Food:           { icon: '🍜', color: '#f59e0b', bg: 'bg-amber-50 text-amber-800' },
+      Drinks:         { icon: '🍹', color: '#ec4899', bg: 'bg-pink-50 text-pink-800' },
+      Shopping:       { icon: '🛍️', color: '#8b5cf6', bg: 'bg-violet-50 text-violet-800' },
+      Activities:     { icon: '🎟️', color: '#10b981', bg: 'bg-emerald-50 text-emerald-800' },
+      Admin:          { icon: '📱', color: '#64748b', bg: 'bg-slate-100 text-slate-700' },
+      Other:          { icon: '📦', color: '#78716c', bg: 'bg-stone-100 text-stone-700' }
+    };
+
+    const COUNTRY_META = {
+      'India':              { flag: '🇮🇳', color: '#ea580c' },
+      'Vietnam':            { flag: '🇻🇳', color: '#0d9488' },
+      'Cambodia':           { flag: '🇰🇭', color: '#2563eb' },
+      'Thailand':           { flag: '🇹🇭', color: '#d97706' },
+      'Singapore':          { flag: '🇸🇬', color: '#e11d48' },
+      'Taiwan':             { flag: '🇹🇼', color: '#7c3aed' },
+      'South Korea':        { flag: '🇰🇷', color: '#4f46e5' },
+      'General / Pre-Trip': { flag: '🌍', color: '#64748b' }
+    };
+
+    // Pre-loaded confirmed bookings from Sabbatical 2027 notebook
+    const SEED_EXPENSES = [
+      {
+        id: 'seed-1',
+        date: '2026-12-10',
+        desc: 'Qatar Airways Flight MUC → GOX (QR060/QR522)',
+        amount: 354.99,
+        currency: 'EUR',
+        category: 'Transportation',
+        timing: 'Pre-Trip',
+        country: 'India',
+        splitMode: 'solo',
+        splitPercent: 100,
+        splitFixed: 354.99,
+        fixedCur: 'EUR',
+        companion: 'Solo',
+        paidBy: 'Me',
+        settled: true
+      },
+      {
+        id: 'seed-2',
+        date: '2026-12-10',
+        desc: 'Ramada by Wyndham Vagator (5 nights)',
+        amount: 299.60,
+        currency: 'EUR',
+        category: 'Hotels',
+        timing: 'Pre-Trip',
+        country: 'India',
+        splitMode: 'solo',
+        splitPercent: 100,
+        splitFixed: 299.60,
+        fixedCur: 'EUR',
+        companion: 'Solo',
+        paidBy: 'Me',
+        settled: true
+      },
+      {
+        id: 'seed-3',
+        date: '2026-12-17',
+        desc: 'V’Spirit Cruises Lan Ha Bay (50% Deposit)',
+        amount: 16825000,
+        currency: 'VND',
+        category: 'Activities',
+        timing: 'Pre-Trip',
+        country: 'Vietnam',
+        splitMode: 'percent',
+        splitPercent: 33.33,
+        splitFixed: 0,
+        fixedCur: 'EUR',
+        companion: 'Mama & Papa',
+        paidBy: 'Me',
+        settled: false
+      },
+      {
+        id: 'seed-4',
+        date: '2026-12-20',
+        desc: 'Dusit Princess Moonrise Phu Quoc (TUI #82372866)',
+        amount: 1442.00,
+        currency: 'EUR',
+        category: 'Hotels',
+        timing: 'Pre-Trip',
+        country: 'Vietnam',
+        splitMode: 'fixed',
+        splitPercent: 0,
+        splitFixed: 380.00,
+        fixedCur: 'EUR',
+        companion: 'Mama & Papa',
+        paidBy: 'Mama & Papa',
+        settled: false
+      },
+      {
+        id: 'seed-5',
+        date: '2026-12-21',
+        desc: 'Chapa Express Night Train Hanoi → Lao Cai (12Go)',
+        amount: 7618000,
+        currency: 'VND',
+        category: 'Transportation',
+        timing: 'Pre-Trip',
+        country: 'Vietnam',
+        splitMode: 'percent',
+        splitPercent: 33.33,
+        splitFixed: 0,
+        fixedCur: 'EUR',
+        companion: 'Mama & Papa',
+        paidBy: 'Me',
+        settled: false
+      },
+      {
+        id: 'seed-6',
+        date: '2026-12-21',
+        desc: 'Vietnam Airlines PQC → SGN (VN1832)',
+        amount: 59.21,
+        currency: 'EUR',
+        category: 'Transportation',
+        timing: 'Pre-Trip',
+        country: 'Vietnam',
+        splitMode: 'solo',
+        splitPercent: 100,
+        splitFixed: 59.21,
+        fixedCur: 'EUR',
+        companion: 'Solo',
+        paidBy: 'Me',
+        settled: true
+      },
+      {
+        id: 'seed-7',
+        date: '2026-12-22',
+        desc: 'Vietnam Airlines DAD → HAN (VN7186)',
+        amount: 1376181,
+        currency: 'VND',
+        category: 'Transportation',
+        timing: 'Pre-Trip',
+        country: 'Vietnam',
+        splitMode: 'solo',
+        splitPercent: 100,
+        splitFixed: 0,
+        fixedCur: 'EUR',
+        companion: 'Solo',
+        paidBy: 'Me',
+        settled: true
+      },
+      {
+        id: 'seed-8',
+        date: '2026-12-22',
+        desc: 'VietJet HAN → DLI (Trip.com)',
+        amount: 48.34,
+        currency: 'EUR',
+        category: 'Transportation',
+        timing: 'Pre-Trip',
+        country: 'Vietnam',
+        splitMode: 'solo',
+        splitPercent: 100,
+        splitFixed: 48.34,
+        fixedCur: 'EUR',
+        companion: 'Solo',
+        paidBy: 'Me',
+        settled: true
+      }
+    ];
+
+    // =========================================================================
+    // APP STATE
+    // =========================================================================
+    let expenses = [];
+    let fxRates = { ...DEFAULT_FX_RATES };
+    let fxLastUpdated = null;
+    let budgetCap = 8000;
+    let currentSplitMode = 'solo';
+    let currentLedgerFilter = 'all';
+    let analyticsMode = 'country';
+    let selectedAnalyticsCountry = null;
+    let selectedAnalyticsCategory = null;
+    let pendingModalAction = null;
+
+    // =========================================================================
+    // CUSTOM iOS HOME SCREEN ICON GENERATOR (180x180 PNG)
+    // =========================================================================
+    function generateAppleTouchIcon() {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 180;
+        canvas.height = 180;
+        const ctx = canvas.getContext('2d');
+
+        // Teal gradient background
+        const grad = ctx.createLinearGradient(0, 0, 180, 180);
+        grad.addColorStop(0, '#115e59');
+        grad.addColorStop(0.55, '#0f766e');
+        grad.addColorStop(1, '#065f46');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 180, 180);
+
+        // Subtle decorative glow circle
+        ctx.fillStyle = 'rgba(255,255,255,0.08)';
+        ctx.beginPath();
+        ctx.arc(145, 35, 58, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Crisp stylized globe outline
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 6.5;
+        ctx.beginPath();
+        ctx.arc(90, 74, 38, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.lineWidth = 4.5;
+        ctx.beginPath();
+        ctx.ellipse(90, 74, 19, 38, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(54, 74);
+        ctx.lineTo(126, 74);
+        ctx.stroke();
+
+        // Warm gold "€27" label below globe
+        ctx.fillStyle = '#fde68a';
+        ctx.font = '800 32px Inter, -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('€ · 27', 90, 142);
+
+        const link = document.getElementById('apple-touch-icon-link');
+        if (link) link.href = canvas.toDataURL('image/png');
+      } catch (e) {
+        // Ignore if canvas is unavailable
+      }
+    }
+
+    // =========================================================================
+    // INITIALIZATION & PERSISTENCE
+    // =========================================================================
+    function initApp() {
+      generateAppleTouchIcon();
+
+      try {
+        const savedExpenses = localStorage.getItem(STORAGE_KEY_EXPENSES);
+        const savedFx = localStorage.getItem(STORAGE_KEY_FX);
+        const savedFxUpdated = localStorage.getItem(STORAGE_KEY_FX_UPDATED);
+        const savedBudget = localStorage.getItem(STORAGE_KEY_BUDGET);
+
+        expenses = savedExpenses ? JSON.parse(savedExpenses) : JSON.parse(JSON.stringify(SEED_EXPENSES));
+        if (!Array.isArray(expenses) || expenses.length === 0) {
+          expenses = JSON.parse(JSON.stringify(SEED_EXPENSES));
+        }
+        fxRates = savedFx ? { ...DEFAULT_FX_RATES, ...JSON.parse(savedFx) } : { ...DEFAULT_FX_RATES };
+        fxLastUpdated = savedFxUpdated || null;
+        budgetCap = savedBudget ? parseFloat(savedBudget) || 8000 : 8000;
+      } catch (e) {
+        expenses = JSON.parse(JSON.stringify(SEED_EXPENSES));
+        fxRates = { ...DEFAULT_FX_RATES };
+        budgetCap = 8000;
+      }
+
+      const todayStr = new Date().toISOString().split('T')[0];
+      const dateInput = document.getElementById('inp-date');
+      if (dateInput && !dateInput.value) dateInput.value = todayStr;
+
+      const budgetInput = document.getElementById('inp-budget-cap');
+      if (budgetInput) budgetInput.value = budgetCap;
+
+      loadApiKeyUI();
+      setAddMode('scan');
+      setSplitMode('solo');
+      recalcPreview();
+      runQuickCalc();
+      renderAll();
+
+      // Auto-sync FX rates silently if online and older than 24 hours
+      if (navigator.onLine) {
+        const lastMs = fxLastUpdated ? Date.parse(fxLastUpdated) : 0;
+        const stale = !lastMs || (Date.now() - lastMs > 24 * 60 * 60 * 1000);
+        if (stale) {
+          refreshLiveFxRates(true);
+        }
+      }
+    }
+
+    function persistData() {
+      try {
+        localStorage.setItem(STORAGE_KEY_EXPENSES, JSON.stringify(expenses));
+        localStorage.setItem(STORAGE_KEY_FX, JSON.stringify(fxRates));
+        if (fxLastUpdated) localStorage.setItem(STORAGE_KEY_FX_UPDATED, fxLastUpdated);
+        localStorage.setItem(STORAGE_KEY_BUDGET, String(budgetCap));
+      } catch (e) {
+        // Ignore storage quota errors in restricted sandboxes
+      }
+    }
+
+    // =========================================================================
+    // LIVE FX RATE SYNC (FREE, NO API KEY, CACHED FOR OFFLINE USE)
+    // =========================================================================
+    async function refreshLiveFxRates(silent = false) {
+      const btn = document.getElementById('btn-sync-fx');
+      if (btn && !silent) {
+        btn.textContent = '⏳ Syncing...';
+        btn.disabled = true;
+      }
+
+      try {
+        const res = await fetch('https://open.er-api.com/v6/latest/EUR');
+        if (!res.ok) throw new Error('FX fetch failed');
+        const data = await res.json();
+        if (!data || !data.rates) throw new Error('Invalid FX payload');
+
+        const supported = ['VND', 'INR', 'THB', 'USD', 'SGD', 'TWD', 'KRW', 'KHR'];
+        supported.forEach(cur => {
+          const raw = data.rates[cur];
+          if (typeof raw === 'number' && raw > 0) {
+            if (['VND', 'KRW', 'KHR'].includes(cur)) {
+              fxRates[cur] = Math.round(raw);
+            } else if (['USD', 'SGD'].includes(cur)) {
+              fxRates[cur] = Number(raw.toFixed(3));
+            } else {
+              fxRates[cur] = Number(raw.toFixed(2));
+            }
+          }
+        });
+
+        fxLastUpdated = new Date().toISOString();
+        persistData();
+        renderAll();
+        runQuickCalc();
+        recalcPreview();
+        if (!silent) showToast('Live EUR exchange rates updated!');
+      } catch (err) {
+        if (!silent) showToast('Offline or unavailable — kept saved FX rates.');
+      } finally {
+        if (btn && !silent) {
+          btn.textContent = '🔄 Sync Live';
+          btn.disabled = false;
+        }
+      }
+    }
+
+    // =========================================================================
+    // GEMINI API KEY STORAGE (FOR STANDALONE iPHONE RECEIPT SCANNING)
+    // =========================================================================
+    function getGeminiApiKey() {
+      try {
+        return (localStorage.getItem(STORAGE_KEY_API_KEY) || '').trim();
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function loadApiKeyUI() {
+      const key = getGeminiApiKey();
+      const input = document.getElementById('inp-gemini-key');
+      const badge = document.getElementById('api-key-badge');
+      if (input) input.value = key;
+      if (badge) {
+        if (key) {
+          badge.textContent = 'Saved on Device';
+          badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+        } else {
+          badge.textContent = 'Not Set';
+          badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-stone-100 text-stone-500';
+        }
+      }
+    }
+
+    function saveGeminiKey() {
+      const val = (document.getElementById('inp-gemini-key').value || '').trim();
+      try {
+        if (val) {
+          localStorage.setItem(STORAGE_KEY_API_KEY, val);
+          showToast('Gemini API key saved on this device!');
+        } else {
+          localStorage.removeItem(STORAGE_KEY_API_KEY);
+          showToast('Gemini API key cleared.');
+        }
+      } catch (e) {
+        showToast('Could not save key in this browser.');
+      }
+      loadApiKeyUI();
+    }
+
+    function clearGeminiKey() {
+      try { localStorage.removeItem(STORAGE_KEY_API_KEY); } catch (e) {}
+      const input = document.getElementById('inp-gemini-key');
+      if (input) input.value = '';
+      loadApiKeyUI();
+      showToast('Saved API key removed.');
+    }
+
+    function toggleApiKeyVisibility() {
+      const input = document.getElementById('inp-gemini-key');
+      const btn = document.getElementById('btn-toggle-key');
+      if (!input || !btn) return;
+      if (input.type === 'password') {
+        input.type = 'text';
+        btn.textContent = 'Hide';
+      } else {
+        input.type = 'password';
+        btn.textContent = 'Show';
+      }
+    }
+
+    // =========================================================================
+    // CURRENCY & SPLIT MATH HELPERS
+    // =========================================================================
+    function toEUR(amount, currency) {
+      const val = parseFloat(amount) || 0;
+      if (!currency || currency === 'EUR') return val;
+      const rate = fxRates[currency] || DEFAULT_FX_RATES[currency] || 1;
+      return val / rate;
+    }
+
+    function formatEUR(val) {
+      const num = Number(val) || 0;
+      return '€' + num.toLocaleString('en-IE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function formatLocal(amount, currency) {
+      const num = Number(amount) || 0;
+      const sym = CURRENCY_SYMBOLS[currency] || currency + ' ';
+      const decimals = ['VND', 'KRW', 'KHR'].includes(currency) ? 0 : 2;
+      return sym + num.toLocaleString('en-IE', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+    }
+
+    function getMyShareEUR(exp) {
+      const totalEUR = toEUR(exp.amount, exp.currency);
+      if (exp.splitMode === 'percent') {
+        const pct = Math.max(0, Math.min(100, parseFloat(exp.splitPercent) || 0));
+        return totalEUR * (pct / 100);
+      }
+      if (exp.splitMode === 'fixed') {
+        const fixedVal = parseFloat(exp.splitFixed) || 0;
+        return exp.fixedCur === 'LOCAL' ? toEUR(fixedVal, exp.currency) : fixedVal;
+      }
+      return totalEUR;
+    }
+
+    function recalcPreview() {
+      const amount = parseFloat(document.getElementById('inp-amount').value) || 0;
+      const currency = document.getElementById('inp-currency').value;
+      const totalEUR = toEUR(amount, currency);
+      document.getElementById('preview-total-eur').textContent = formatEUR(totalEUR);
+
+      const tempExp = {
+        amount,
+        currency,
+        splitMode: currentSplitMode,
+        splitPercent: parseFloat(document.getElementById('inp-split-percent').value) || 0,
+        splitFixed: parseFloat(document.getElementById('inp-split-fixed').value) || 0,
+        fixedCur: document.getElementById('inp-fixed-cur').value
+      };
+      const myShare = getMyShareEUR(tempExp);
+      document.getElementById('preview-my-share').textContent = `My Share: ${formatEUR(myShare)}`;
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function openModal(title, body, confirmText, onConfirm) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').textContent = body;
+      const btn = document.getElementById('modal-confirm-btn');
+      btn.textContent = confirmText;
+      pendingModalAction = onConfirm;
+      btn.onclick = () => {
+        if (pendingModalAction) pendingModalAction();
+        closeModal();
+      };
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+      pendingModalAction = null;
+    }
+
+    // =========================================================================
+    // NAVIGATION & FORM MODE CONTROLS
+    // =========================================================================
+    function switchTab(tab) {
+      ['dashboard', 'analytics', 'add', 'ledger', 'tools'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`nav-${t}`);
+        if (t === tab) {
+          btn.classList.add('text-brand-700', 'bg-brand-50/80');
+          btn.classList.remove('text-stone-500');
+        } else {
+          btn.classList.remove('text-brand-700', 'bg-brand-50/80');
+          btn.classList.add('text-stone-500');
+        }
+      });
+      if (tab === 'dashboard') renderDashboard();
+      if (tab === 'analytics') renderAnalytics();
+      if (tab === 'ledger') renderLedger();
+      if (tab === 'tools') {
+        renderFxTable();
+        loadApiKeyUI();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openCountryDeepDive(country) {
+      analyticsMode = 'country';
+      selectedAnalyticsCountry = country;
+      switchTab('analytics');
+    }
+
+    function openCategoryDeepDive(category) {
+      analyticsMode = 'category';
+      selectedAnalyticsCategory = category;
+      switchTab('analytics');
+    }
+
+    function setAddMode(mode) {
+      const scanPanel = document.getElementById('scanner-panel');
+      const btnScan = document.getElementById('mode-btn-scan');
+      const btnManual = document.getElementById('mode-btn-manual');
+      if (mode === 'scan') {
+        scanPanel.classList.remove('hidden');
+        btnScan.className = 'py-2.5 px-3 rounded-xl text-xs font-bold transition bg-white text-brand-800 shadow-sm flex items-center justify-center gap-1.5';
+        btnManual.className = 'py-2.5 px-3 rounded-xl text-xs font-bold transition text-stone-600 flex items-center justify-center gap-1.5';
+      } else {
+        scanPanel.classList.add('hidden');
+        btnManual.className = 'py-2.5 px-3 rounded-xl text-xs font-bold transition bg-white text-brand-800 shadow-sm flex items-center justify-center gap-1.5';
+        btnScan.className = 'py-2.5 px-3 rounded-xl text-xs font-bold transition text-stone-600 flex items-center justify-center gap-1.5';
+      }
+    }
+
+    function setSplitMode(mode) {
+      currentSplitMode = mode;
+      ['solo', 'percent', 'fixed'].forEach(m => {
+        const btn = document.getElementById(`split-btn-${m}`);
+        if (m === mode) {
+          btn.className = 'py-2 rounded-xl text-xs font-bold border transition bg-brand-700 text-white border-brand-700';
+        } else {
+          btn.className = 'py-2 rounded-xl text-xs font-bold border transition bg-white text-stone-600 border-stone-200';
+        }
+      });
+
+      const details = document.getElementById('split-details-panel');
+      const pctBox = document.getElementById('split-percent-box');
+      const fixBox = document.getElementById('split-fixed-box');
+
+      if (mode === 'solo') {
+        details.classList.add('hidden');
+      } else {
+        details.classList.remove('hidden');
+        pctBox.classList.toggle('hidden', mode !== 'percent');
+        fixBox.classList.toggle('hidden', mode !== 'fixed');
+      }
+      recalcPreview();
+    }
+
+    function setQuickPercent(pct) {
+      document.getElementById('inp-split-percent').value = pct;
+      recalcPreview();
+    }
+
+    // =========================================================================
+    // SMART AUTO-CATEGORIZATION & RECEIPT VIDEO/PHOTO SCANNER
+    // =========================================================================
+    function instantAutoCategorize() {
+      const desc = (document.getElementById('inp-desc').value || '').toLowerCase();
+      if (!desc) return;
+      const rules = [
+        { cat: 'Transportation', keys: ['flight', 'airline', 'vietjet', 'qatar', 'grab', 'taxi', 'train', 'chapa', 'bus', 'transfer', 'uber', 'mrt', 'bts', 'ktx', 'airport', 'ferry', 'car', '12go', 'scooter'] },
+        { cat: 'Hotels',         keys: ['hotel', 'resort', 'villa', 'airbnb', 'hostel', 'stay', 'room', 'ramada', 'dusit', 'awaken', 'quin', 'aliana', 'kin', 'sora', 'lodge', 'boutique'] },
+        { cat: 'Food',           keys: ['pho', 'banh', 'dinner', 'lunch', 'breakfast', 'restaurant', 'cafe', 'food', 'bbq', 'ramen', 'noodle', 'curry', 'bakery', 'market', 'meal', 'eat', 'sushi', 'pad thai'] },
+        { cat: 'Drinks',         keys: ['coffee', 'beer', 'cocktail', 'bar', 'drink', 'tea', 'boba', 'matcha', 'wine', 'smoothie', 'juice', 'pub', 'rooftop'] },
+        { cat: 'Shopping',       keys: ['uniqlo', 'shop', 'tailor', 'linen', 'dress', 'souvenir', 'mall', 'clothes', 'bag', 'pharmacy', 'olive young', 'gu ', 'market'] },
+        { cat: 'Activities',     keys: ['cruise', 'v’spirit', 'vspirit', 'tour', 'ticket', 'museum', 'temple', 'angkor', 'spa', 'massage', 'cooking', 'hike', 'park', 'cable car', 'circus', 'kayak', 'g adventures'] },
+        { cat: 'Admin',          keys: ['esim', 'sim', 'visa', 'insurance', 'airalo', 'saily', 'singtel', 'fast track', 'laundry', 'atm', 'fee', 'idp'] }
+      ];
+      for (const r of rules) {
+        if (r.keys.some(k => desc.includes(k))) {
+          document.getElementById('inp-category').value = r.cat;
+          document.getElementById('auto-cat-badge').classList.remove('hidden');
+          return;
+        }
+      }
+    }
+
+    async function fetchWithBackoff(url, options, maxRetries = 3) {
+      let delay = 1000;
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        const res = await fetch(url, options);
+        if (res.ok) return res;
+        if (attempt === maxRetries || (res.status !== 429 && res.status < 500)) {
+          throw new Error(`API error (${res.status})`);
+        }
+        await new Promise(r => setTimeout(r, delay));
+        delay *= 2;
+      }
+    }
+
+    async function handleReceiptUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const statusBox = document.getElementById('scan-status-box');
+      const statusTitle = document.getElementById('scan-status-title');
+      const statusSub = document.getElementById('scan-status-sub');
+      const thumbsEl = document.getElementById('scan-thumbs');
+      const beamEl = document.getElementById('scan-beam');
+
+      statusBox.classList.remove('hidden');
+      beamEl.classList.remove('hidden');
+      thumbsEl.innerHTML = '';
+
+      try {
+        let frames = [];
+        if (file.type.startsWith('video/')) {
+          statusTitle.textContent = 'Extracting video keyframes...';
+          statusSub.textContent = 'Sampling sharp frames from receipt clip';
+          frames = await extractVideoFrames(file, 3);
+        } else {
+          statusTitle.textContent = 'Preparing receipt image...';
+          statusSub.textContent = 'Optimizing photo for AI reading';
+          const imgData = await readImageAsBase64(file);
+          frames = [imgData];
+        }
+
+        thumbsEl.innerHTML = frames.map(b64 =>
+          `<img src="data:image/jpeg;base64,${b64}" class="w-10 h-10 object-cover rounded-lg border border-white/20" alt="Receipt frame" />`
+        ).join('');
+
+        statusTitle.textContent = 'Analyzing receipt with Gemini...';
+        statusSub.textContent = 'Extracting merchant, total, currency & category';
+
+        const result = await analyzeReceiptFrames(frames);
+        if (result) {
+          if (result.amount) document.getElementById('inp-amount').value = result.amount;
+          if (result.currency && fxRates[result.currency]) {
+            document.getElementById('inp-currency').value = result.currency;
+          }
+          if (result.merchant) document.getElementById('inp-desc').value = result.merchant;
+          if (result.category && CATEGORY_META[result.category]) {
+            document.getElementById('inp-category').value = result.category;
+            document.getElementById('auto-cat-badge').classList.remove('hidden');
+          }
+          if (result.date && /^\d{4}-\d{2}-\d{2}$/.test(result.date)) {
+            document.getElementById('inp-date').value = result.date;
+          }
+          recalcPreview();
+          statusTitle.textContent = 'Receipt scanned!';
+          statusSub.textContent = 'Review fields below and tap Save.';
+          showToast('Receipt details auto-filled!');
+        }
+      } catch (err) {
+        const hasKey = !!getGeminiApiKey();
+        statusTitle.textContent = hasKey ? 'Manual review needed' : 'Add Gemini API Key for iPhone AI Scan';
+        statusSub.textContent = hasKey
+          ? 'Could not auto-read receipt—please enter amount below.'
+          : 'Go to FX & Tools → paste your free Gemini API key, or enter manually below.';
+        showToast(hasKey ? 'Could not reach AI scanner.' : 'Add Gemini API key in FX & Tools to scan.');
+      } finally {
+        beamEl.classList.add('hidden');
+        event.target.value = '';
+      }
+    }
+
+    function readImageAsBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const maxDim = 1024;
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              const scale = Math.min(maxDim / w, maxDim / h);
+              w = Math.round(w * scale);
+              h = Math.round(h * scale);
+            }
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', 0.82).split(',')[1]);
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function extractVideoFrames(file, count = 3) {
+      return new Promise((resolve, reject) => {
+        const video = document.createElement('video');
+        video.muted = true;
+        video.playsInline = true;
+        const url = URL.createObjectURL(file);
+        video.src = url;
+
+        video.onloadedmetadata = async () => {
+          const duration = video.duration || 1;
+          const times = Array.from({ length: count }, (_, i) => Math.min(duration - 0.05, (duration / (count + 1)) * (i + 1)));
+          const frames = [];
+          const canvas = document.createElement('canvas');
+          const maxDim = 960;
+          const scale = Math.min(1, maxDim / Math.max(video.videoWidth || 640, video.videoHeight || 640));
+          canvas.width = Math.round((video.videoWidth || 640) * scale);
+          canvas.height = Math.round((video.videoHeight || 480) * scale);
+          const ctx = canvas.getContext('2d');
+
+          for (const t of times) {
+            await new Promise(res => {
+              video.onseeked = () => {
+                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                frames.push(canvas.toDataURL('image/jpeg', 0.8).split(',')[1]);
+                res();
+              };
+              video.currentTime = Math.max(0, t);
+            });
+          }
+          URL.revokeObjectURL(url);
+          resolve(frames);
+        };
+        video.onerror = () => {
+          URL.revokeObjectURL(url);
+          reject(new Error('Video load failed'));
+        };
+      });
+    }
+
+    async function analyzeReceiptFrames(base64Frames) {
+      const apiKey = getGeminiApiKey();
+      const model = apiKey ? 'gemini-2.5-flash' : 'gemini-3-flash-preview';
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const parts = [
+        {
+          text: `Read this travel receipt from the provided image/video frames. Return JSON with: merchant (short description), amount (numeric grand total), currency (one of EUR, VND, INR, THB, USD, SGD, TWD, KRW, KHR), date (YYYY-MM-DD if visible else empty), and category (one of Transportation, Hotels, Food, Drinks, Shopping, Activities, Admin, Other).`
+        },
+        ...base64Frames.map(b64 => ({
+          inlineData: { mimeType: 'image/jpeg', data: b64 }
+        }))
+      ];
+
+      const payload = {
+        contents: [{ parts }],
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              merchant: { type: "STRING" },
+              amount: { type: "NUMBER" },
+              currency: { type: "STRING" },
+              date: { type: "STRING" },
+              category: {
+                type: "STRING",
+                enum: ["Transportation", "Hotels", "Food", "Drinks", "Shopping", "Activities", "Admin", "Other"]
+              }
+            },
+            required: ["merchant", "amount", "currency", "category"]
+          }
+        }
+      };
+
+      const res = await fetchWithBackoff(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      return JSON.parse(data.candidates[0].content.parts[0].text);
+    }
+
+    async function aiCategorizeDescription() {
+      const desc = document.getElementById('inp-desc').value.trim();
+      if (!desc) {
+        showToast('Enter a description first to classify.');
+        return;
+      }
+      const btn = document.getElementById('btn-ai-cat');
+      btn.textContent = '⏳ Classifying...';
+      btn.disabled = true;
+
+      try {
+        const apiKey = getGeminiApiKey();
+        const model = apiKey ? 'gemini-2.5-flash' : 'gemini-3-flash-preview';
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const payload = {
+          contents: [{
+            parts: [{ text: `Classify this travel expense into exactly one category from [Transportation, Hotels, Food, Drinks, Shopping, Activities, Admin, Other]: "${desc}"` }]
+          }],
+          generationConfig: {
+            responseMimeType: "application/json",
+            responseSchema: {
+              type: "OBJECT",
+              properties: {
+                category: {
+                  type: "STRING",
+                  enum: ["Transportation", "Hotels", "Food", "Drinks", "Shopping", "Activities", "Admin", "Other"]
+                }
+              },
+              required: ["category"]
+            }
+          }
+        };
+
+        const res = await fetchWithBackoff(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        const parsed = JSON.parse(data.candidates[0].content.parts[0].text);
+        if (parsed.category && CATEGORY_META[parsed.category]) {
+          document.getElementById('inp-category').value = parsed.category;
+          document.getElementById('auto-cat-badge').classList.remove('hidden');
+          showToast(`Classified as ${parsed.category}`);
+        }
+      } catch (err) {
+        instantAutoCategorize();
+        showToast('Used offline smart classification.');
+      } finally {
+        btn.textContent = '✨ Auto-Classify';
+        btn.disabled = false;
+      }
+    }
+
+    // =========================================================================
+    // CRUD OPERATIONS: SAVE, EDIT, DELETE, SETTLE
+    // =========================================================================
+    function saveExpense(event) {
+      event.preventDefault();
+      const editId = document.getElementById('edit-id').value;
+      const amount = parseFloat(document.getElementById('inp-amount').value);
+      const currency = document.getElementById('inp-currency').value;
+      const desc = document.getElementById('inp-desc').value.trim();
+      const category = document.getElementById('inp-category').value;
+      const date = document.getElementById('inp-date').value;
+      const timing = document.getElementById('inp-timing').value;
+      const country = document.getElementById('inp-country').value;
+
+      if (!amount || amount <= 0 || !desc) {
+        showToast('Please enter a valid amount and description.');
+        return;
+      }
+
+      const isSolo = currentSplitMode === 'solo';
+      const item = {
+        id: editId || 'exp-' + Date.now(),
+        date,
+        desc,
+        amount,
+        currency,
+        category,
+        timing,
+        country,
+        splitMode: currentSplitMode,
+        splitPercent: currentSplitMode === 'percent' ? (parseFloat(document.getElementById('inp-split-percent').value) || 0) : (isSolo ? 100 : 0),
+        splitFixed: currentSplitMode === 'fixed' ? (parseFloat(document.getElementById('inp-split-fixed').value) || 0) : 0,
+        fixedCur: document.getElementById('inp-fixed-cur').value,
+        companion: isSolo ? 'Solo' : document.getElementById('inp-companion').value,
+        paidBy: isSolo ? 'Me' : document.getElementById('inp-paid-by').value,
+        settled: isSolo ? true : document.getElementById('inp-settled').checked
+      };
+
+      if (editId) {
+        const idx = expenses.findIndex(e => e.id === editId);
+        if (idx !== -1) expenses[idx] = item;
+        showToast('Payment updated!');
+      } else {
+        expenses.unshift(item);
+        showToast('Payment added to tally!');
+      }
+
+      persistData();
+      resetForm();
+      renderAll();
+      switchTab('dashboard');
+    }
+
+    function editExpense(id) {
+      const exp = expenses.find(e => e.id === id);
+      if (!exp) return;
+
+      document.getElementById('edit-id').value = exp.id;
+      document.getElementById('form-heading').textContent = 'Edit Payment';
+      document.getElementById('cancel-edit-btn').classList.remove('hidden');
+      document.getElementById('btn-submit-expense').textContent = 'Update Payment';
+
+      document.getElementById('inp-amount').value = exp.amount;
+      document.getElementById('inp-currency').value = exp.currency;
+      document.getElementById('inp-desc').value = exp.desc;
+      document.getElementById('inp-category').value = exp.category;
+      document.getElementById('inp-date').value = exp.date;
+      document.getElementById('inp-timing').value = exp.timing;
+      document.getElementById('inp-country').value = exp.country;
+
+      setSplitMode(exp.splitMode || 'solo');
+      if (exp.splitMode !== 'solo') {
+        document.getElementById('inp-companion').value = exp.companion || 'Mama & Papa';
+        document.getElementById('inp-paid-by').value = exp.paidBy || 'Me';
+        document.getElementById('inp-split-percent').value = exp.splitPercent || 50;
+        document.getElementById('inp-split-fixed').value = exp.splitFixed || '';
+        document.getElementById('inp-fixed-cur').value = exp.fixedCur || 'EUR';
+        document.getElementById('inp-settled').checked = !!exp.settled;
+      }
+
+      setAddMode('manual');
+      recalcPreview();
+      switchTab('add');
+    }
+
+    function deleteExpense(id) {
+      const exp = expenses.find(e => e.id === id);
+      if (!exp) return;
+      openModal(
+        'Delete Payment?',
+        `Remove "${exp.desc}" from your Sabbatical tally?`,
+        'Delete',
+        () => {
+          expenses = expenses.filter(e => e.id !== id);
+          persistData();
+          renderAll();
+          showToast('Payment deleted.');
+        }
+      );
+    }
+
+    function toggleSettled(id) {
+      const exp = expenses.find(e => e.id === id);
+      if (!exp || exp.splitMode === 'solo') return;
+      exp.settled = !exp.settled;
+      persistData();
+      renderAll();
+      showToast(exp.settled ? 'Marked as settled!' : 'Marked as open balance.');
+    }
+
+    function resetForm() {
+      document.getElementById('expense-form').reset();
+      document.getElementById('edit-id').value = '';
+      document.getElementById('form-heading').textContent = 'Payment Details';
+      document.getElementById('cancel-edit-btn').classList.add('hidden');
+      document.getElementById('btn-submit-expense').textContent = 'Save Payment to Tally';
+      document.getElementById('auto-cat-badge').classList.add('hidden');
+      document.getElementById('scan-status-box').classList.add('hidden');
+      document.getElementById('inp-date').value = new Date().toISOString().split('T')[0];
+      setSplitMode('solo');
+      recalcPreview();
+    }
+
+    // =========================================================================
+    // RENDERING: DASHBOARD, ANALYTICS, LEDGER & FX TOOLS
+    // =========================================================================
+    function renderAll() {
+      renderDashboard();
+      renderAnalytics();
+      renderLedger();
+      renderFxTable();
+    }
+
+    function renderDashboard() {
+      let myTotal = 0, grossTotal = 0, preTrip = 0, onTrip = 0;
+      let owedToMe = 0, iOwe = 0, sharedCount = 0;
+      const catTotals = {};
+      const countryTotals = {};
+
+      expenses.forEach(exp => {
+        const gross = toEUR(exp.amount, exp.currency);
+        const share = getMyShareEUR(exp);
+        myTotal += share;
+        grossTotal += gross;
+
+        if (exp.timing === 'Pre-Trip') preTrip += share;
+        else onTrip += share;
+
+        if (exp.splitMode !== 'solo') {
+          sharedCount++;
+          if (!exp.settled) {
+            if (exp.paidBy === 'Me') {
+              owedToMe += Math.max(0, gross - share);
+            } else {
+              iOwe += share;
+            }
+          }
+        }
+
+        catTotals[exp.category] = (catTotals[exp.category] || 0) + share;
+        countryTotals[exp.country] = (countryTotals[exp.country] || 0) + share;
+      });
+
+      document.getElementById('header-total-eur').textContent = formatEUR(myTotal);
+      document.getElementById('dash-my-total').textContent = formatEUR(myTotal);
+      document.getElementById('dash-pretrip-total').textContent = formatEUR(preTrip);
+      document.getElementById('dash-ontrip-total').textContent = formatEUR(onTrip);
+      document.getElementById('dash-gross-total').textContent = formatEUR(grossTotal);
+      document.getElementById('dash-owed-to-me').textContent = formatEUR(owedToMe);
+      document.getElementById('dash-i-owe').textContent = formatEUR(iOwe);
+      document.getElementById('dash-split-count').textContent = `${sharedCount} shared`;
+
+      const pct = budgetCap > 0 ? Math.min(100, (myTotal / budgetCap) * 100) : 0;
+      document.getElementById('dash-budget-pct').textContent = `${((myTotal / (budgetCap || 1)) * 100).toFixed(1)}% of budget`;
+      document.getElementById('dash-budget-cap').textContent = `Target: €${budgetCap.toLocaleString('en-IE')}`;
+      document.getElementById('dash-budget-bar').style.width = `${pct}%`;
+
+      const catEl = document.getElementById('dash-category-list');
+      const sortedCats = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+      if (sortedCats.length === 0) {
+        catEl.innerHTML = '<p class="text-xs text-stone-400 text-center py-4">No payments logged yet.</p>';
+      } else {
+        catEl.innerHTML = sortedCats.map(([cat, val]) => {
+          const meta = CATEGORY_META[cat] || CATEGORY_META.Other;
+          const sharePct = myTotal > 0 ? (val / myTotal) * 100 : 0;
+          return `
+            <button type="button" onclick="openCategoryDeepDive('${escapeHtml(cat)}')" class="w-full text-left space-y-1 group active:scale-[0.99] transition">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-semibold text-stone-700 group-hover:text-brand-700 flex items-center gap-1.5">
+                  <span>${meta.icon}</span> ${cat}
+                </span>
+                <span class="font-bold text-stone-900 tabular-nums">${formatEUR(val)} <span class="text-[10px] font-medium text-stone-400">(${sharePct.toFixed(0)}%)</span></span>
+              </div>
+              <div class="w-full h-2 bg-stone-100 rounded-full overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-500" style="width:${sharePct}%; background-color:${meta.color}"></div>
+              </div>
+            </button>
+          `;
+        }).join('');
+      }
+
+      const countryEl = document.getElementById('dash-country-list');
+      const sortedCountries = Object.entries(countryTotals).sort((a, b) => b[1] - a[1]);
+      countryEl.innerHTML = sortedCountries.length
+        ? sortedCountries.map(([c, val]) => {
+            const flag = (COUNTRY_META[c] && COUNTRY_META[c].flag) || '🌍';
+            return `
+              <button type="button" onclick="openCountryDeepDive('${escapeHtml(c)}')" class="px-3 py-2 rounded-2xl bg-stone-50 hover:bg-brand-50 border border-stone-200/80 hover:border-brand-200 flex items-center gap-2 transition active:scale-95">
+                <span class="text-xs font-semibold text-stone-700">${flag} ${escapeHtml(c)}</span>
+                <span class="text-xs font-extrabold text-brand-800 tabular-nums">${formatEUR(val)}</span>
+              </button>
+            `;
+          }).join('')
+        : '<p class="text-xs text-stone-400">No destinations logged yet.</p>';
+    }
+
+    function setLedgerFilter(filter) {
+      currentLedgerFilter = filter;
+      document.querySelectorAll('#ledger-filter-pills .filter-pill').forEach(btn => {
+        const active = btn.dataset.filter === filter;
+        btn.className = active
+          ? 'filter-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-brand-700 text-white'
+          : 'filter-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-stone-600 border border-stone-200';
+      });
+      renderLedger();
+    }
+
+    function renderLedger() {
+      const container = document.getElementById('ledger-list');
+      const query = (document.getElementById('ledger-search').value || '').trim().toLowerCase();
+
+      const filtered = expenses.filter(exp => {
+        if (currentLedgerFilter === 'Pre-Trip' && exp.timing !== 'Pre-Trip') return false;
+        if (currentLedgerFilter === 'On-Trip' && exp.timing !== 'On-Trip') return false;
+        if (currentLedgerFilter === 'shared' && exp.splitMode === 'solo') return false;
+        if (currentLedgerFilter === 'unsettled' && (exp.splitMode === 'solo' || exp.settled)) return false;
+
+        if (query) {
+          const hay = `${exp.desc} ${exp.country} ${exp.category} ${exp.companion} ${exp.currency}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      }).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-3xl p-8 text-center border border-stone-200/80">
+            <p class="text-xs font-semibold text-stone-500">No matching payments found.</p>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(exp => {
+        const meta = CATEGORY_META[exp.category] || CATEGORY_META.Other;
+        const cFlag = (COUNTRY_META[exp.country] && COUNTRY_META[exp.country].flag) || '🌍';
+        const gross = toEUR(exp.amount, exp.currency);
+        const myShare = getMyShareEUR(exp);
+        const isShared = exp.splitMode !== 'solo';
+
+        let splitBadge = '';
+        if (isShared) {
+          const label = exp.splitMode === 'percent' ? `${exp.splitPercent}%` : 'Fixed';
+          const statusCls = exp.settled
+            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+            : (exp.paidBy === 'Me' ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-rose-50 text-rose-700 border-rose-200');
+          const statusText = exp.settled ? 'Settled' : (exp.paidBy === 'Me' ? `Owed ${formatEUR(Math.max(0, gross - myShare))}` : `I owe ${formatEUR(myShare)}`);
+          splitBadge = `
+            <div class="flex flex-wrap items-center gap-1.5 mt-2 pt-2 border-t border-stone-100">
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-stone-100 text-stone-600">👥 ${escapeHtml(exp.companion)} (${label}) · Paid by ${escapeHtml(exp.paidBy)}</span>
+              <button type="button" onclick="toggleSettled('${exp.id}')" class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${statusCls} active:scale-95 transition">${statusText}</button>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="bg-white rounded-3xl p-3.5 border border-stone-200/80 shadow-xs">
+            <div class="flex items-start justify-between gap-2.5">
+              <div class="flex items-start gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-2xl ${meta.bg} flex items-center justify-center text-base shrink-0 mt-0.5">${meta.icon}</div>
+                <div class="min-w-0">
+                  <p class="text-xs font-bold text-stone-900 leading-snug">${escapeHtml(exp.desc)}</p>
+                  <p class="text-[11px] text-stone-400 font-medium mt-0.5">${exp.date} · ${cFlag} ${escapeHtml(exp.country)} · ${exp.timing}</p>
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <p class="text-sm font-extrabold text-brand-800 tabular-nums">${formatEUR(myShare)}</p>
+                ${exp.currency !== 'EUR' || isShared ? `<p class="text-[10px] text-stone-400 tabular-nums">Gross: ${formatLocal(exp.amount, exp.currency)}</p>` : ''}
+              </div>
+            </div>
+            ${splitBadge}
+            <div class="flex justify-end gap-3 mt-2 pt-1.5 border-t border-stone-100/80">
+              <button type="button" onclick="editExpense('${exp.id}')" class="text-[11px] font-semibold text-brand-700 hover:underline">Edit</button>
+              <button type="button" onclick="deleteExpense('${exp.id}')" class="text-[11px] font-semibold text-rose-600 hover:underline">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // ANALYTICS: COUNTRY DEEP DIVE & EXPENSE TYPE BY COUNTRY
+    // =========================================================================
+    function setAnalyticsMode(mode) {
+      analyticsMode = mode;
+      renderAnalytics();
+    }
+
+    function selectAnalyticsCountry(country) {
+      selectedAnalyticsCountry = country;
+      renderAnalytics();
+    }
+
+    function selectAnalyticsCategory(category) {
+      selectedAnalyticsCategory = category;
+      renderAnalytics();
+    }
+
+    function renderAnalytics() {
+      const btnCountry = document.getElementById('ana-mode-country');
+      const btnCategory = document.getElementById('ana-mode-category');
+
+      if (analyticsMode === 'country') {
+        btnCountry.className = 'py-2.5 px-3 rounded-xl text-xs font-bold transition bg-white text-brand-800 shadow-sm';
+        btnCategory.className = 'py-2.5 px-3 rounded-xl text-xs font-bold transition text-stone-600';
+      } else {
+        btnCategory.className = 'py-2.5 px-3 rounded-xl text-xs font-bold transition bg-white text-brand-800 shadow-sm';
+        btnCountry.className = 'py-2.5 px-3 rounded-xl text-xs font-bold transition text-stone-600';
+      }
+
+      const overallMyTotal = expenses.reduce((sum, e) => sum + getMyShareEUR(e), 0);
+      const pillsEl = document.getElementById('ana-selector-pills');
+      const barsEl = document.getElementById('ana-breakdown-bars');
+      const itemsEl = document.getElementById('ana-items-list');
+
+      if (analyticsMode === 'country') {
+        document.getElementById('ana-selector-label').textContent = 'Select Destination';
+        document.getElementById('ana-hero-eyebrow').textContent = 'Country Deep Dive';
+        document.getElementById('ana-breakdown-heading').textContent = 'Categories in Destination';
+
+        const countryTotals = {};
+        Object.keys(COUNTRY_META).forEach(c => { countryTotals[c] = 0; });
+        expenses.forEach(e => {
+          countryTotals[e.country] = (countryTotals[e.country] || 0) + getMyShareEUR(e);
+        });
+
+        const sortedCountries = Object.entries(countryTotals).sort((a, b) => b[1] - a[1]);
+        if (!selectedAnalyticsCountry || !(selectedAnalyticsCountry in countryTotals)) {
+          selectedAnalyticsCountry = sortedCountries[0]?.[0] || 'India';
+        }
+
+        pillsEl.innerHTML = sortedCountries.map(([country, total]) => {
+          const active = country === selectedAnalyticsCountry;
+          const flag = (COUNTRY_META[country] && COUNTRY_META[country].flag) || '🌍';
+          const pillCls = active
+            ? 'shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-brand-700 text-white shadow-xs'
+            : (total > 0
+                ? 'shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-stone-700 border border-stone-200'
+                : 'shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-stone-100 text-stone-400 border border-stone-200/60');
+          return `<button type="button" onclick="selectAnalyticsCountry('${escapeHtml(country)}')" class="${pillCls}">${flag} ${escapeHtml(country)}</button>`;
+        }).join('');
+
+        const matching = expenses.filter(e => e.country === selectedAnalyticsCountry);
+        let myTotal = 0, grossTotal = 0, preTotal = 0, onTotal = 0;
+        const byCat = {};
+
+        matching.forEach(e => {
+          const share = getMyShareEUR(e);
+          const gross = toEUR(e.amount, e.currency);
+          myTotal += share;
+          grossTotal += gross;
+          if (e.timing === 'Pre-Trip') preTotal += share; else onTotal += share;
+          byCat[e.category] = (byCat[e.category] || 0) + share;
+        });
+
+        const flag = (COUNTRY_META[selectedAnalyticsCountry] && COUNTRY_META[selectedAnalyticsCountry].flag) || '🌍';
+        document.getElementById('ana-hero-title').textContent = `${flag} ${selectedAnalyticsCountry}`;
+        document.getElementById('ana-hero-total').textContent = formatEUR(myTotal);
+        document.getElementById('ana-hero-share-pct').textContent = overallMyTotal > 0 ? `${((myTotal / overallMyTotal) * 100).toFixed(1)}%` : '0%';
+        document.getElementById('ana-hero-timing').textContent = `€${Math.round(preTotal)} / €${Math.round(onTotal)}`;
+        document.getElementById('ana-hero-count').textContent = String(matching.length);
+        document.getElementById('ana-items-heading').textContent = `${selectedAnalyticsCountry} Payments`;
+        document.getElementById('ana-items-gross').textContent = `Gross: ${formatEUR(grossTotal)}`;
+
+        const sortedCats = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+        if (sortedCats.length === 0) {
+          barsEl.innerHTML = `<p class="text-xs text-stone-400 text-center py-4">No expenses logged for ${escapeHtml(selectedAnalyticsCountry)} yet.</p>`;
+        } else {
+          barsEl.innerHTML = sortedCats.map(([cat, val]) => {
+            const meta = CATEGORY_META[cat] || CATEGORY_META.Other;
+            const pct = myTotal > 0 ? (val / myTotal) * 100 : 0;
+            return `
+              <button type="button" onclick="openCategoryDeepDive('${escapeHtml(cat)}')" class="w-full text-left space-y-1 group active:scale-[0.99] transition">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-semibold text-stone-700 group-hover:text-brand-700 flex items-center gap-1.5">
+                    <span>${meta.icon}</span> ${cat}
+                  </span>
+                  <span class="font-bold text-stone-900 tabular-nums">${formatEUR(val)} <span class="text-[10px] font-medium text-stone-400">(${pct.toFixed(0)}%)</span></span>
+                </div>
+                <div class="w-full h-2 bg-stone-100 rounded-full overflow-hidden">
+                  <div class="h-full rounded-full transition-all duration-500" style="width:${pct}%; background-color:${meta.color}"></div>
+                </div>
+              </button>
+            `;
+          }).join('');
+        }
+
+        renderAnalyticsItems(matching, itemsEl);
+      } else {
+        document.getElementById('ana-selector-label').textContent = 'Select Expense Type';
+        document.getElementById('ana-hero-eyebrow').textContent = 'Expense Type by Country';
+        document.getElementById('ana-breakdown-heading').textContent = 'Destination Split';
+
+        const catTotals = {};
+        Object.keys(CATEGORY_META).forEach(c => { catTotals[c] = 0; });
+        expenses.forEach(e => {
+          catTotals[e.category] = (catTotals[e.category] || 0) + getMyShareEUR(e);
+        });
+
+        const sortedCats = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+        if (!selectedAnalyticsCategory || !(selectedAnalyticsCategory in catTotals)) {
+          selectedAnalyticsCategory = sortedCats[0]?.[0] || 'Transportation';
+        }
+
+        pillsEl.innerHTML = sortedCats.map(([cat, total]) => {
+          const active = cat === selectedAnalyticsCategory;
+          const meta = CATEGORY_META[cat] || CATEGORY_META.Other;
+          const pillCls = active
+            ? 'shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-brand-700 text-white shadow-xs'
+            : (total > 0
+                ? 'shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-stone-700 border border-stone-200'
+                : 'shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-stone-100 text-stone-400 border border-stone-200/60');
+          return `<button type="button" onclick="selectAnalyticsCategory('${escapeHtml(cat)}')" class="${pillCls}">${meta.icon} ${escapeHtml(cat)}</button>`;
+        }).join('');
+
+        const matching = expenses.filter(e => e.category === selectedAnalyticsCategory);
+        let myTotal = 0, grossTotal = 0, preTotal = 0, onTotal = 0;
+        const byCountry = {};
+
+        matching.forEach(e => {
+          const share = getMyShareEUR(e);
+          const gross = toEUR(e.amount, e.currency);
+          myTotal += share;
+          grossTotal += gross;
+          if (e.timing === 'Pre-Trip') preTotal += share; else onTotal += share;
+          byCountry[e.country] = (byCountry[e.country] || 0) + share;
+        });
+
+        const catMeta = CATEGORY_META[selectedAnalyticsCategory] || CATEGORY_META.Other;
+        document.getElementById('ana-hero-title').textContent = `${catMeta.icon} ${selectedAnalyticsCategory}`;
+        document.getElementById('ana-hero-total').textContent = formatEUR(myTotal);
+        document.getElementById('ana-hero-share-pct').textContent = overallMyTotal > 0 ? `${((myTotal / overallMyTotal) * 100).toFixed(1)}%` : '0%';
+        document.getElementById('ana-hero-timing').textContent = `€${Math.round(preTotal)} / €${Math.round(onTotal)}`;
+        document.getElementById('ana-hero-count').textContent = String(matching.length);
+        document.getElementById('ana-items-heading').textContent = `${selectedAnalyticsCategory} Payments`;
+        document.getElementById('ana-items-gross').textContent = `Gross: ${formatEUR(grossTotal)}`;
+
+        const sortedCountries = Object.entries(byCountry).sort((a, b) => b[1] - a[1]);
+        if (sortedCountries.length === 0) {
+          barsEl.innerHTML = `<p class="text-xs text-stone-400 text-center py-4">No ${escapeHtml(selectedAnalyticsCategory)} expenses logged yet.</p>`;
+        } else {
+          barsEl.innerHTML = sortedCountries.map(([country, val]) => {
+            const cMeta = COUNTRY_META[country] || { flag: '🌍', color: '#0d9488' };
+            const pct = myTotal > 0 ? (val / myTotal) * 100 : 0;
+            return `
+              <button type="button" onclick="openCountryDeepDive('${escapeHtml(country)}')" class="w-full text-left space-y-1 group active:scale-[0.99] transition">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-semibold text-stone-700 group-hover:text-brand-700 flex items-center gap-1.5">
+                    <span>${cMeta.flag}</span> ${escapeHtml(country)}
+                  </span>
+                  <span class="font-bold text-stone-900 tabular-nums">${formatEUR(val)} <span class="text-[10px] font-medium text-stone-400">(${pct.toFixed(0)}%)</span></span>
+                </div>
+                <div class="w-full h-2 bg-stone-100 rounded-full overflow-hidden">
+                  <div class="h-full rounded-full transition-all duration-500" style="width:${pct}%; background-color:${cMeta.color}"></div>
+                </div>
+              </button>
+            `;
+          }).join('');
+        }
+
+        renderAnalyticsItems(matching, itemsEl);
+      }
+    }
+
+    function renderAnalyticsItems(items, container) {
+      const sorted = [...items].sort((a, b) => getMyShareEUR(b) - getMyShareEUR(a));
+      if (sorted.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl p-5 text-center border border-stone-200/80">
+            <p class="text-xs text-stone-400">Nothing logged here yet.</p>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = sorted.map(exp => {
+        const meta = CATEGORY_META[exp.category] || CATEGORY_META.Other;
+        const cFlag = (COUNTRY_META[exp.country] && COUNTRY_META[exp.country].flag) || '🌍';
+        const myShare = getMyShareEUR(exp);
+        const isShared = exp.splitMode !== 'solo';
+
+        return `
+          <div onclick="editExpense('${exp.id}')" class="bg-white rounded-2xl p-3 border border-stone-200/80 flex items-center justify-between gap-2.5 cursor-pointer hover:border-brand-300 active:scale-[0.99] transition">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-8 h-8 rounded-xl ${meta.bg} flex items-center justify-center text-sm shrink-0">${meta.icon}</div>
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-stone-900 truncate">${escapeHtml(exp.desc)}</p>
+                <p class="text-[10px] text-stone-400 font-medium">${exp.date} · ${cFlag} ${escapeHtml(exp.country)}${isShared ? ` · 👥 ${escapeHtml(exp.companion)}` : ''}</p>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <p class="text-xs font-extrabold text-brand-800 tabular-nums">${formatEUR(myShare)}</p>
+              ${exp.currency !== 'EUR' || isShared ? `<p class="text-[10px] text-stone-400 tabular-nums">${formatLocal(exp.amount, exp.currency)}</p>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    // =========================================================================
+    // FX RATES, BUDGET & EXPORT TOOLS
+    // =========================================================================
+    function renderFxTable() {
+      const container = document.getElementById('fx-rates-list');
+      const keys = Object.keys(DEFAULT_FX_RATES).filter(k => k !== 'EUR');
+      container.innerHTML = keys.map(cur => `
+        <div class="rounded-2xl bg-stone-50 border border-stone-200/80 p-2.5 flex items-center justify-between gap-2">
+          <span class="text-xs font-bold text-stone-700">${cur}</span>
+          <input type="number" step="any" value="${fxRates[cur]}" onchange="updateFxRate('${cur}', this.value)"
+            class="w-24 text-right rounded-xl border border-stone-200 bg-white px-2 py-1 text-xs font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+      `).join('');
+
+      const updatedEl = document.getElementById('fx-last-updated');
+      if (updatedEl) {
+        if (fxLastUpdated) {
+          const d = new Date(fxLastUpdated);
+          updatedEl.textContent = `Live synced: ${d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}, ${d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`;
+        } else {
+          updatedEl.textContent = 'Using default rates (tap Sync for live)';
+        }
+      }
+    }
+
+    function updateFxRate(cur, val) {
+      const num = parseFloat(val);
+      if (num > 0) {
+        fxRates[cur] = num;
+        persistData();
+        renderDashboard();
+        renderAnalytics();
+        renderLedger();
+        runQuickCalc();
+        recalcPreview();
+        showToast(`Updated ${cur} rate (1 EUR = ${num} ${cur})`);
+      }
+    }
+
+    function resetFxRates() {
+      fxRates = { ...DEFAULT_FX_RATES };
+      fxLastUpdated = null;
+      try { localStorage.removeItem(STORAGE_KEY_FX_UPDATED); } catch (e) {}
+      persistData();
+      renderAll();
+      runQuickCalc();
+      showToast('FX rates reset to defaults.');
+    }
+
+    function runQuickCalc() {
+      const amt = parseFloat(document.getElementById('calc-amt').value) || 0;
+      const cur = document.getElementById('calc-cur').value;
+      document.getElementById('calc-result').textContent = formatEUR(toEUR(amt, cur));
+    }
+
+    function saveBudgetCap() {
+      const val = parseFloat(document.getElementById('inp-budget-cap').value);
+      if (val > 0) {
+        budgetCap = val;
+        persistData();
+        renderDashboard();
+        showToast(`Budget target set to ${formatEUR(budgetCap)}`);
+      }
+    }
+
+    function exportCSV() {
+      const headers = ['Date', 'Category', 'Timing', 'Country', 'Description', 'Local Amount', 'Currency', 'Total EUR', 'Paid By', 'Companion', 'Split Mode', 'My Share (EUR)', 'Settled'];
+      const rows = expenses.map(e => [
+        e.date,
+        e.category,
+        e.timing,
+        e.country,
+        `"${(e.desc || '').replace(/"/g, '""')}"`,
+        e.amount,
+        e.currency,
+        toEUR(e.amount, e.currency).toFixed(2),
+        e.paidBy,
+        e.companion,
+        e.splitMode === 'percent' ? `${e.splitPercent}%` : (e.splitMode === 'fixed' ? 'Fixed' : '100% Me'),
+        getMyShareEUR(e).toFixed(2),
+        e.settled ? 'Yes' : 'Open'
+      ].join(','));
+
+      const csv = [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Sabbatical_2027_Expenses_${new Date().toISOString().split('T')[0]}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('CSV downloaded for Google Sheets!');
+    }
+
+    function copySummaryText() {
+      let myTotal = 0, pre = 0, on = 0;
+      expenses.forEach(e => {
+        const s = getMyShareEUR(e);
+        myTotal += s;
+        if (e.timing === 'Pre-Trip') pre += s; else on += s;
+      });
+      const text = `Sabbatical 2027 Tally\nMy Total Share: ${formatEUR(myTotal)}\nPre-Trip: ${formatEUR(pre)} | On-Trip: ${formatEUR(on)}\nLogged Items: ${expenses.length}`;
+
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Summary copied to clipboard!');
+      } catch (e) {
+        showToast('Could not copy summary.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function openResetModal() {
+      openModal(
+        'Reset All Data?',
+        'This restores your initial confirmed Sabbatical 2027 seed bookings and clears custom entries.',
+        'Reset',
+        () => {
+          expenses = JSON.parse(JSON.stringify(SEED_EXPENSES));
+          fxRates = { ...DEFAULT_FX_RATES };
+          budgetCap = 8000;
+          persistData();
+          document.getElementById('inp-budget-cap').value = budgetCap;
+          renderAll();
+          showToast('Reset to initial Sabbatical seed data.');
+        }
+      );
+    }
+
+    // Boot App
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
