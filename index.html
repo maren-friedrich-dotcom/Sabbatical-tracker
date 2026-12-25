@@ -2321,30 +2321,46 @@
       }
     }
 
-    async function fetchAvailableFlashModel(key) {
+    async function fetchAvailableGeminiModels(key) {
       try {
         const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models', {
           headers: { 'x-goog-api-key': key }
         });
-        if (!res.ok) return null;
+        if (!res.ok) return [];
         const data = await res.json();
-        const list = (data.models || []).filter(m =>
-          Array.isArray(m.supportedGenerationMethods) &&
-          m.supportedGenerationMethods.includes('generateContent') &&
-          /gemini/i.test(m.name)
-        );
-        const flashModels = list.filter(m => /flash/i.test(m.name) && !/lite|8b/i.test(m.name));
-        const pick = flashModels[flashModels.length - 1] || list[list.length - 1];
-        return pick ? pick.name.replace(/^models\//, '') : null;
+        const excluded = /embedding|imagen|veo|tts|audio|aqa|robotics|computer-use|deep-research|learnlm|gemma/i;
+        const candidates = (data.models || [])
+          .filter(m =>
+            Array.isArray(m.supportedGenerationMethods) &&
+            m.supportedGenerationMethods.includes('generateContent') &&
+            /gemini/i.test(m.name) &&
+            !excluded.test(m.name)
+          )
+          .map(m => m.name.replace(/^models\//, ''));
+
+        // Prioritize fast multimodal models (flash-lite, flash, then other Gemini models)
+        const rank = (name) => {
+          if (/flash-lite/i.test(name)) return 1;
+          if (/flash/i.test(name)) return 2;
+          if (/pro/i.test(name)) return 4;
+          return 3;
+        };
+        candidates.sort((a, b) => rank(a) - rank(b) || b.localeCompare(a));
+        return candidates.slice(0, 8);
       } catch (e) {
-        return null;
+        return [];
       }
     }
 
     async function callGeminiAPI(parts, key, expectJson = true) {
-      const models = ['gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-3.0-flash', 'gemini-2.5-flash'];
+      const seedModels = [
+        window._lastWorkingGeminiModel,
+        'gemini-3.8-flash',
+        'gemini-3.8-flash-lite'
+      ].filter(Boolean);
+      const models = [...new Set(seedModels)];
       let lastErr = 'Request failed';
-      let triedDynamic = false;
+      let discoveredLoaded = false;
 
       for (let i = 0; i < models.length; i++) {
         const model = models[i];
@@ -2367,24 +2383,29 @@
         if (!res.ok || data.error) {
           const msg = data?.error?.message || `HTTP ${res.status}`;
           lastErr = msg;
-          const isModelRetired = res.status === 404 || /not found|not supported|no longer available|deprecated|retired/i.test(msg);
-          if (isModelRetired) {
-            if (i === models.length - 1 && !triedDynamic) {
-              triedDynamic = true;
-              const discovered = await fetchAvailableFlashModel(key);
-              if (discovered && !models.includes(discovered)) {
-                models.push(discovered);
-              }
-            }
-            continue;
+
+          // Stop immediately only on invalid API key / auth errors
+          const isAuthError = res.status === 401 || res.status === 403 || /api key not valid|invalid api key|permission denied/i.test(msg);
+          if (isAuthError) {
+            throw new Error(msg);
           }
-          throw new Error(msg);
+
+          // On high demand (503), rate limit (429), or retired/unavailable models (404), discover & try backup models
+          if (!discoveredLoaded) {
+            discoveredLoaded = true;
+            const liveModels = await fetchAvailableGeminiModels(key);
+            liveModels.forEach(m => {
+              if (!models.includes(m)) models.push(m);
+            });
+          }
+          continue;
         }
 
         const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
         if (!text) {
           const reason = data?.candidates?.[0]?.finishReason || data?.promptFeedback?.blockReason || 'Empty AI response';
-          throw new Error(reason);
+          lastErr = reason;
+          continue;
         }
         window._lastWorkingGeminiModel = model;
         return text;
