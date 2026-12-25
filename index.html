@@ -291,10 +291,10 @@
           <div id="scan-status-box" class="hidden rounded-2xl bg-stone-900 text-white p-4 relative overflow-hidden">
             <div id="scan-beam" class="absolute inset-x-0 top-0 h-1 bg-brand-400 shadow-[0_0_12px_#60a5fa] animate-scan"></div>
             <div class="flex items-center gap-3">
-              <img id="scan-preview-img" src="" alt="Receipt preview" class="w-12 h-12 rounded-xl object-cover bg-stone-800 hidden" />
+              <img id="scan-preview-img" src="" alt="Receipt preview" class="w-12 h-12 rounded-xl object-cover bg-stone-800 hidden shrink-0" />
               <div class="min-w-0 flex-1">
                 <p id="scan-status-title" class="text-xs font-bold text-white">Analyzing receipt...</p>
-                <p id="scan-status-sub" class="text-[11px] text-stone-300 truncate">Extracting total, currency & category</p>
+                <p id="scan-status-sub" class="text-[11px] text-stone-300 break-words leading-snug mt-0.5">Extracting total, currency & category</p>
               </div>
             </div>
           </div>
@@ -639,12 +639,13 @@
             <h3 class="text-xs font-bold uppercase tracking-wider text-stone-500">✨ AI Receipt Scanner (iPhone)</h3>
             <p class="text-[11px] text-stone-400">Optional free Gemini API key stored only on your device.</p>
           </div>
-          <div class="flex gap-2">
+          <div class="flex gap-1.5">
             <input id="inp-gemini-key" type="password" placeholder="Paste Gemini API key..."
-              class="flex-1 px-3 py-2 rounded-xl bg-[#F4F7FC] border border-blue-100 text-xs font-medium" />
-            <button type="button" onclick="saveGeminiKey()" class="px-3.5 py-2 rounded-xl bg-brand-500 text-white text-xs font-bold">Save</button>
+              class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#F4F7FC] border border-blue-100 text-xs font-medium" />
+            <button type="button" onclick="saveGeminiKey()" class="px-3 py-2 rounded-xl bg-brand-500 text-white text-xs font-bold shrink-0">Save</button>
+            <button type="button" id="btn-test-key" onclick="testGeminiKey()" class="px-2.5 py-2 rounded-xl bg-blue-50 text-brand-700 border border-blue-200/80 text-xs font-bold shrink-0">Test</button>
           </div>
-          <p id="gemini-key-status" class="text-[10px] text-stone-400"></p>
+          <p id="gemini-key-status" class="text-[11px] text-stone-500 break-words leading-snug"></p>
         </div>
 
         <!-- Danger Zone: Reset to Seed -->
@@ -725,7 +726,6 @@
       'General / Pre-Trip': { flag: '🌍', color: '#64748b' }
     };
 
-    // Itinerary windows for automatic Country & Currency selection by date
     const TRIP_WINDOWS = [
       { start: '2027-02-26', end: '2027-03-03', country: 'India',       currency: 'INR' },
       { start: '2027-03-04', end: '2027-04-15', country: 'Vietnam',     currency: 'VND' },
@@ -1328,7 +1328,6 @@
       renderToolsPanel();
       renderAll();
 
-      // Auto-sync FX if older than 24 hours
       const oneDayMs = 24 * 60 * 60 * 1000;
       if (!fxMeta.lastSynced || (Date.now() - fxMeta.lastSynced) > oneDayMs) {
         syncLiveFX(false);
@@ -1624,7 +1623,6 @@
       const allKeys = isCountry ? Object.keys(COUNTRY_META) : Object.keys(CATEGORY_META);
       const grandTotal = expenses.reduce((acc, e) => acc + getLoggedCostEUR(e), 0);
 
-      // Selector Chips
       const chipTotals = {};
       expenses.forEach(e => {
         const k = isCountry ? (e.country || 'General / Pre-Trip') : (e.category || 'Other');
@@ -1656,7 +1654,6 @@
       const selTotal = matching.reduce((acc, e) => acc + getLoggedCostEUR(e), 0);
       const selPct = grandTotal > 0 ? (selTotal / grandTotal) * 100 : 0;
 
-      // Hero Card
       const heroIcon = isCountry ? (COUNTRY_META[selectedBreakdownKey]?.flag || '🌍') : (CATEGORY_META[selectedBreakdownKey]?.icon || '📦');
       document.getElementById('bd-hero-subtitle').textContent = isCountry ? 'Destination Deep Dive' : 'Expense Type Breakdown';
       document.getElementById('bd-hero-title').textContent = `${heroIcon} ${selectedBreakdownKey}`;
@@ -1698,7 +1695,6 @@
           </div>
         `;
 
-        // Daily On-the-Go Evolution Chart (strictly Daily items)
         if (uniqueDailyDays > 0) {
           dailyCard.classList.remove('hidden');
           const clearBtn = document.getElementById('bd-daily-clear-btn');
@@ -1743,7 +1739,6 @@
           dailyCard.classList.add('hidden');
         }
 
-        // Category Breakdown inside Country
         document.getElementById('bd-bars-title').textContent = `Categories in ${selectedBreakdownKey}`;
         const catMap = {};
         matching.forEach(e => {
@@ -1770,7 +1765,6 @@
           : '<p class="text-xs text-stone-400">No payments logged for this destination yet.</p>';
 
       } else {
-        // EXPENSE TYPE MODE
         dailyCard.classList.add('hidden');
         const countrySet = new Set(matching.map(e => e.country));
         document.getElementById('bd-hero-stats').innerHTML = `
@@ -1788,7 +1782,6 @@
           </div>
         `;
 
-        // Sub-Category Breakdown
         const subMap = {};
         matching.forEach(e => {
           const sc = e.subCategory || 'General / Unspecified';
@@ -1816,7 +1809,6 @@
           subcatCard.classList.add('hidden');
         }
 
-        // Country Breakdown inside Category
         document.getElementById('bd-bars-title').textContent = `${selectedBreakdownKey} by Country`;
         const cMap = {};
         matching.forEach(e => {
@@ -1843,7 +1835,6 @@
           : '<p class="text-xs text-stone-400">No payments logged in this category yet.</p>';
       }
 
-      // Itemized List (Respecting optional day bar filter — strictly Daily items for that day)
       const filteredItems = (isCountry && selectedDayFilter)
         ? matching.filter(e => getSpendType(e) === 'Daily' && e.date === selectedDayFilter)
         : matching;
@@ -2235,7 +2226,7 @@
     }
 
     // =========================================================================
-    // AUTO-CATEGORIZATION (CATEGORY + SUB-CATEGORY + SPEND BUCKET) & AI SCANNER
+    // AUTO-CATEGORIZATION & GEMINI AI RECEIPT SCANNER (WITH ERROR DIAGNOSTICS)
     // =========================================================================
     const KEYWORD_SUBCAT_RULES = [
       { cat: 'Transportation', subCat: 'Taxi / Grab',           words: ['grab', 'uber', 'taxi', 'bolt', 'cab', 'gojek', 'kakaot', 'kakao t'] },
@@ -2292,6 +2283,77 @@
       }
     }
 
+    function parseSmartNumber(val) {
+      if (typeof val === 'number' && !isNaN(val)) return val;
+      if (typeof val !== 'string') return NaN;
+      let s = val.replace(/[^\d.,-]/g, '').trim();
+      if (!s) return NaN;
+      // Handle European decimal comma vs thousands separators
+      if (s.includes(',') && s.includes('.')) {
+        if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
+          s = s.replace(/\./g, '').replace(',', '.');
+        } else {
+          s = s.replace(/,/g, '');
+        }
+      } else if (s.includes(',')) {
+        const parts = s.split(',');
+        if (parts.length === 2 && parts[1].length <= 2) {
+          s = s.replace(',', '.');
+        } else {
+          s = s.replace(/,/g, '');
+        }
+      }
+      return parseFloat(s);
+    }
+
+    function extractJSONObject(text) {
+      const cleaned = String(text || '').replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim();
+      const start = cleaned.indexOf('{');
+      const end = cleaned.lastIndexOf('}');
+      const jsonStr = (start >= 0 && end > start) ? cleaned.slice(start, end + 1) : cleaned;
+      const obj = JSON.parse(jsonStr);
+      return Array.isArray(obj) ? (obj[0] || {}) : obj;
+    }
+
+    async function callGeminiAPI(parts, key, expectJson = true) {
+      const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+      let lastErr = 'Request failed';
+
+      for (const model of models) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+        const body = { contents: [{ parts }] };
+        if (expectJson) body.generationConfig = { responseMimeType: 'application/json' };
+
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': key
+          },
+          body: JSON.stringify(body)
+        });
+
+        let data = {};
+        try { data = await res.json(); } catch (e) {}
+
+        if (!res.ok || data.error) {
+          const msg = data?.error?.message || `HTTP ${res.status}`;
+          lastErr = msg;
+          // Retry next model only if model not found
+          if (res.status === 404 || /not found|not supported/i.test(msg)) continue;
+          throw new Error(msg);
+        }
+
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!text) {
+          const reason = data?.candidates?.[0]?.finishReason || data?.promptFeedback?.blockReason || 'Empty AI response';
+          throw new Error(reason);
+        }
+        return text;
+      }
+      throw new Error(lastErr);
+    }
+
     async function aiAutoClassify() {
       const desc = document.getElementById('inp-desc').value.trim();
       if (!desc) { showToast('Enter a description first'); return; }
@@ -2303,24 +2365,21 @@
       }
       try {
         showToast('✨ Classifying...');
-        const prompt = `Classify this travel expense: "${desc}". Return ONLY valid JSON with keys "category" (one of: ${Object.keys(CATEGORY_META).join(', ')}) and "subCategory" (matching one of the standard sub-categories: ${JSON.stringify(SUBCATEGORIES)}).`;
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json' } })
-        });
-        const data = await res.json();
-        const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
-        const parsed = JSON.parse(raw);
+        const prompt = `Classify this travel expense: "${desc}". Return ONLY a JSON object with keys "category" (one of: ${Object.keys(CATEGORY_META).join(', ')}) and "subCategory" (matching one of the standard sub-categories: ${JSON.stringify(SUBCATEGORIES)}).`;
+        const raw = await callGeminiAPI([{ text: prompt }], key, true);
+        const parsed = extractJSONObject(raw);
         if (parsed.category && CATEGORY_META[parsed.category]) {
           document.getElementById('inp-category').value = parsed.category;
           populateSubcategoryDropdown(parsed.category, parsed.subCategory || '');
           syncAutoSpendType();
           showToast(`✨ ${parsed.category}${parsed.subCategory ? ' · ' + parsed.subCategory : ''}`);
+        } else {
+          instantKeywordClassify();
+          showToast('Used offline classifier');
         }
       } catch (err) {
         instantKeywordClassify();
-        showToast('Used offline classifier');
+        showToast('AI error — used offline classifier');
       }
     }
 
@@ -2328,10 +2387,13 @@
       const file = event.target.files?.[0];
       if (!file) return;
       const box = document.getElementById('scan-status-box');
+      const beam = document.getElementById('scan-beam');
       const img = document.getElementById('scan-preview-img');
       const title = document.getElementById('scan-status-title');
       const sub = document.getElementById('scan-status-sub');
+
       box.classList.remove('hidden');
+      beam.classList.remove('hidden');
       title.textContent = file.type.startsWith('video/') ? 'Extracting receipt frames...' : 'Reading receipt image...';
       sub.textContent = file.name;
 
@@ -2347,6 +2409,7 @@
 
         const key = localStorage.getItem(STORAGE_KEY_GEMINI_KEY);
         if (!key) {
+          beam.classList.add('hidden');
           title.textContent = 'Gemini API Key Needed';
           sub.textContent = 'Add your free key in ☰ → AI Receipt Scanner, or type the amount below.';
           return;
@@ -2355,21 +2418,42 @@
         title.textContent = 'AI scanning receipt...';
         const parts = frames.map(b64 => ({ inlineData: { mimeType: 'image/jpeg', data: b64 } }));
         parts.push({
-          text: `Read this receipt and return ONLY valid JSON: {"description": "short merchant/item name", "amount": number, "currency": "one of EUR,VND,INR,THB,USD,KHR,SGD,TWD,KRW", "date": "YYYY-MM-DD or empty", "category": "one of ${Object.keys(CATEGORY_META).join(',')}", "subCategory": "matching sub-category or empty"}.`
+          text: `Read this receipt or payment screenshot and return ONLY a JSON object with these exact keys:
+{
+  "description": "short merchant or item name",
+  "amount": 12.50,
+  "currency": "EUR",
+  "date": "YYYY-MM-DD",
+  "category": "Food",
+  "subCategory": "Restaurant"
+}
+Rules:
+- "amount" must be the final grand total paid as a plain number (no currency symbols).
+- "currency" must be a 3-letter code from: EUR, VND, INR, THB, USD, KHR, SGD, TWD, KRW (default EUR if unclear).
+- "date" must be YYYY-MM-DD if visible on the receipt, otherwise "".
+- "category" must be one of: ${Object.keys(CATEGORY_META).join(', ')}.
+- "subCategory" should match one of: ${JSON.stringify(SUBCATEGORIES)} or "".`
         });
 
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ contents: [{ parts }], generationConfig: { responseMimeType: 'application/json' } })
-        });
-        const data = await res.json();
-        const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
-        const parsed = JSON.parse(raw);
+        const raw = await callGeminiAPI(parts, key, true);
+        const parsed = extractJSONObject(raw);
 
-        if (parsed.amount) document.getElementById('inp-amount').value = parsed.amount;
-        if (parsed.currency && DEFAULT_FX[parsed.currency]) document.getElementById('inp-currency').value = parsed.currency;
-        if (parsed.description) document.getElementById('inp-desc').value = parsed.description;
+        const parsedAmount = parseSmartNumber(parsed.amount);
+        const parsedCur = String(parsed.currency || '').toUpperCase().trim();
+        const parsedDesc = String(parsed.description || '').trim();
+        let filledSomething = false;
+
+        if (!isNaN(parsedAmount) && parsedAmount > 0) {
+          document.getElementById('inp-amount').value = parsedAmount;
+          filledSomething = true;
+        }
+        if (parsedCur && DEFAULT_FX[parsedCur]) {
+          document.getElementById('inp-currency').value = parsedCur;
+        }
+        if (parsedDesc) {
+          document.getElementById('inp-desc').value = parsedDesc;
+          filledSomething = true;
+        }
         if (parsed.date && /^\d{4}-\d{2}-\d{2}$/.test(parsed.date)) {
           document.getElementById('inp-date').value = parsed.date;
           autoSelectByTripDate();
@@ -2378,13 +2462,24 @@
           document.getElementById('inp-category').value = parsed.category;
           populateSubcategoryDropdown(parsed.category, parsed.subCategory || '');
           syncAutoSpendType();
+        } else if (parsedDesc) {
+          instantKeywordClassify();
         }
+
         updateLiveConversion();
-        title.textContent = '✓ Receipt scanned!';
-        sub.textContent = `${parsed.description || 'Item'} · ${parsed.amount || ''} ${parsed.currency || ''}`;
+        beam.classList.add('hidden');
+
+        if (filledSomething) {
+          title.textContent = '✓ Receipt scanned!';
+          sub.textContent = `${parsedDesc || 'Item'} · ${!isNaN(parsedAmount) ? parsedAmount : ''} ${parsedCur || ''}`;
+        } else {
+          title.textContent = '⚠️ No receipt totals found';
+          sub.textContent = 'Try a clearer photo or enter the amount manually below.';
+        }
       } catch (err) {
-        title.textContent = 'Could not read receipt';
-        sub.textContent = 'Please check your API key or enter the amount manually.';
+        beam.classList.add('hidden');
+        title.textContent = '⚠️ Scan failed';
+        sub.textContent = err?.message || 'Check your API key in ☰ → Test, or enter manually.';
       } finally {
         event.target.value = '';
       }
@@ -2402,12 +2497,12 @@
             canvas.width = Math.round(img.width * scale);
             canvas.height = Math.round(img.height * scale);
             canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL('image/jpeg', 0.8).split(',')[1]);
+            resolve(canvas.toDataURL('image/jpeg', 0.82).split(',')[1]);
           };
-          img.onerror = reject;
+          img.onerror = () => reject(new Error('Could not decode image format'));
           img.src = reader.result;
         };
-        reader.onerror = reject;
+        reader.onerror = () => reject(new Error('Could not read file'));
         reader.readAsDataURL(file);
       });
     }
@@ -2436,7 +2531,7 @@
             resolve(frames);
           } catch (e) { reject(e); }
         };
-        video.onerror = reject;
+        video.onerror = () => reject(new Error('Could not read video file'));
       });
     }
 
@@ -2466,8 +2561,10 @@
 
       const savedKey = localStorage.getItem(STORAGE_KEY_GEMINI_KEY) || '';
       document.getElementById('inp-gemini-key').value = savedKey;
-      document.getElementById('gemini-key-status').textContent = savedKey
-        ? '✓ API key saved locally on this device'
+      const statusEl = document.getElementById('gemini-key-status');
+      statusEl.className = 'text-[11px] text-stone-500 break-words leading-snug';
+      statusEl.textContent = savedKey
+        ? '✓ API key saved locally — tap Test to verify'
         : 'Not set yet (manual entry works without a key)';
 
       runQuickCalc();
@@ -2535,6 +2632,32 @@
         showToast('Gemini API key removed');
       }
       renderToolsPanel();
+    }
+
+    async function testGeminiKey() {
+      const key = (document.getElementById('inp-gemini-key').value || '').trim() || localStorage.getItem(STORAGE_KEY_GEMINI_KEY) || '';
+      const statusEl = document.getElementById('gemini-key-status');
+      const btn = document.getElementById('btn-test-key');
+      if (!key) {
+        statusEl.className = 'text-[11px] text-amber-700 font-semibold';
+        statusEl.textContent = 'Paste a Gemini API key first.';
+        return;
+      }
+      localStorage.setItem(STORAGE_KEY_GEMINI_KEY, key);
+      btn.textContent = '...';
+      statusEl.className = 'text-[11px] text-stone-500';
+      statusEl.textContent = 'Testing connection to Gemini...';
+      try {
+        await callGeminiAPI([{ text: 'Reply with OK' }], key, false);
+        statusEl.className = 'text-[11px] text-emerald-700 font-bold';
+        statusEl.textContent = '✓ Connected! Receipt scanner is ready.';
+        showToast('Gemini key works ✓');
+      } catch (err) {
+        statusEl.className = 'text-[11px] text-red-600 font-semibold break-words leading-snug';
+        statusEl.textContent = `✕ Error: ${err?.message || 'Connection failed'}`;
+      } finally {
+        btn.textContent = 'Test';
+      }
     }
 
     function exportJSONBackup() {
